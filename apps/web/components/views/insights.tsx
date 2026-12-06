@@ -1,62 +1,102 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { motion } from "motion/react";
 import { focusMinutesByDay, focusTotals, habitRates, plannedVsDone, tasksCompletedByDay, windowDates, type DayValue } from "@lifeos/domain";
 import { formatDateShort, formatWeekday, pct } from "@/lib/format";
 import { useToday } from "@/lib/hooks";
 import { useData } from "@/lib/store";
-import { AnimatedNumber, Card, EmptyState, PageHeader, ProgressBar, Segmented } from "../ui";
+import { AnimatedNumber, Card, EmptyState, PageHeader, Segmented, cx } from "../ui";
 import Counter from "@/components/bits/Counter";
 
 type Range = "7" | "30";
 
-function Bars({ values, color, fill, unit, label }: { values: DayValue[]; color: string; fill: string; unit: string; label: string }) {
-  const max = Math.max(1, ...values.map((v) => v.value));
-  const narrow = values.length > 10;
+/** A clean axis maximum at or above the largest value, even so the middle tick is a whole number. */
+function niceMax(v: number): number {
+  if (v <= 4) return 4;
+  const p = 10 ** Math.floor(Math.log10(v));
+  return [1, 2, 3, 4, 6, 8, 10].map((m) => m * p).find((m) => m >= v)!;
+}
+
+/**
+ * One series of daily columns (dataviz skill: marks-and-anatomy). Columns at most 24px wide with a
+ * 4px rounded top, square on the baseline; neutral steps with only today in the accent; hairline
+ * gridlines at three clean ticks; mono axis labels in text tokens. Each column is its own hover and
+ * keyboard target with a tooltip (value first, then the date); the table under it holds every value.
+ */
+function ColumnChart({ values, unit, label, height = 176 }: { values: DayValue[]; unit: string; label: string; height?: number }) {
+  const [hover, setHover] = useState<number | null>(null);
+  const top = niceMax(Math.max(0, ...values.map((v) => v.value)));
+  const ticks = [top, top / 2, 0];
   const n = values.length;
-  // Trend line through the real daily values (same scale as the bars).
-  const points = values.map((v, i) => `${((i + 0.5) / n) * 100},${100 - (v.value / max) * 100}`).join(" ");
-  const barsDone = Math.min(n * 0.015, 0.3) + 0.5;
+  const last = n - 1;
+  const step = n > 10 ? 5 : 1;
   return (
     <figure>
-      <div className="relative flex h-40 items-end gap-[3px]" aria-hidden>
-        {values.map((v, i) => (
-          <div key={v.date} className="group relative flex h-full flex-1 flex-col justify-end">
-            {/* Springs up from the baseline to its real height on load/range change; later data changes ease the height. */}
-            <motion.div
-              className="origin-bottom rounded-t-lg transition-[height] duration-500 ease-out"
-              style={{ height: `${(v.value / max) * 100}%`, minHeight: v.value ? 4 : 2, background: v.value ? `linear-gradient(to top, ${fill}, ${color})` : "rgb(29 26 22 / 0.07)" }}
-              initial={{ scaleY: 0 }}
-              animate={{ scaleY: 1 }}
-              transition={{ type: "spring", stiffness: 210, damping: 18, delay: Math.min(i * 0.015, 0.3) }}
-            />
-            <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 rounded-lg border border-white bg-panel px-2 py-1 text-[11px] whitespace-nowrap shadow-[var(--shadow-soft)] group-hover:block">
-              {formatDateShort(v.date)}: {v.value} {unit}
+      <div className="flex gap-3">
+        {/* y axis: three clean ticks */}
+        <div className="relative w-8 shrink-0 font-mono text-[11px] text-ink-3" style={{ height }} aria-hidden>
+          {ticks.map((t, i) => (
+            <span key={t} className="absolute right-0 -translate-y-1/2 tabular" style={{ top: `${(i / 2) * 100}%` }}>
+              {Number.isInteger(t) ? t : t.toFixed(1)}
+            </span>
+          ))}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="relative" style={{ height }}>
+            {ticks.map((t, i) => (
+              <span key={t} aria-hidden className={cx("absolute inset-x-0 h-px", i === 2 ? "bg-line-strong" : "bg-line")} style={{ top: `${(i / 2) * 100}%` }} />
+            ))}
+            <div className="absolute inset-0 flex items-end">
+              {values.map((v, i) => {
+                const h = (v.value / top) * 100;
+                const isLast = i === last;
+                return (
+                  <div
+                    key={v.date}
+                    tabIndex={0}
+                    role="img"
+                    aria-label={`${formatDateShort(v.date)}: ${v.value} ${unit}`}
+                    onPointerEnter={() => setHover(i)}
+                    onPointerLeave={() => setHover(null)}
+                    onFocus={() => setHover(i)}
+                    onBlur={() => setHover(null)}
+                    className="group relative flex h-full flex-1 items-end justify-center outline-none"
+                  >
+                    <div
+                      className={cx(
+                        "w-full max-w-6 rounded-t-[4px] transition-[height,background-color] duration-300 ease-[var(--ease-soft)]",
+                        isLast ? "bg-accent" : hover === i ? "bg-ink/30" : "bg-ink/[0.14]",
+                        "mx-px group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-accent",
+                      )}
+                      style={{ height: v.value ? `${h}%` : 0 }}
+                    />
+                    {/* the one direct label: today's value on its cap */}
+                    {isLast && v.value ? (
+                      <span aria-hidden className="absolute -translate-y-full pb-1 font-mono text-[11px] text-ink tabular" style={{ bottom: `${h}%` }}>
+                        {v.value}
+                      </span>
+                    ) : null}
+                    {hover === i ? (
+                      <span aria-hidden className="pointer-events-none absolute bottom-full z-10 mb-2 rounded-lg border border-line bg-panel px-2.5 py-1.5 text-left whitespace-nowrap shadow-[var(--shadow-lift)]">
+                        <span className="block text-[13px] font-medium text-ink tabular">
+                          {v.value} {unit}
+                        </span>
+                        <span className="block text-[11px] text-ink-3">{formatDateShort(v.date)}</span>
+                      </span>
+                    ) : null}
+                  </div>
+                );
+              })}
             </div>
           </div>
-        ))}
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
-          <motion.polyline
-            points={points}
-            fill="none"
-            stroke="#0f6b5c"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-            initial={{ pathLength: 0, opacity: 0 }}
-            animate={{ pathLength: 1, opacity: 0.75 }}
-            transition={{ duration: 0.9, delay: barsDone, ease: [0.22, 1, 0.36, 1] }}
-          />
-        </svg>
-      </div>
-      <div className="mt-1.5 flex gap-[3px]" aria-hidden>
-        {values.map((v, i) => (
-          <div key={v.date} className="flex-1 text-center text-[10px] text-ink-3">
-            {narrow ? (i % 5 === 0 ? formatDateShort(v.date).split(" ")[1] : "") : formatWeekday(v.date, "narrow")}
+          <div className="mt-2 flex" aria-hidden>
+            {values.map((v, i) => (
+              <div key={v.date} className="flex-1 text-center font-mono text-[11px] text-ink-3">
+                {n > 10 ? (i % step === 0 || i === last ? formatDateShort(v.date).split(" ")[1] : "") : formatWeekday(v.date, "short")}
+              </div>
+            ))}
           </div>
-        ))}
+        </div>
       </div>
       <table className="sr-only">
         <caption>{label}</caption>
@@ -76,7 +116,7 @@ function Bars({ values, color, fill, unit, label }: { values: DayValue[]; color:
 }
 
 function Definition({ children }: { children: React.ReactNode }) {
-  return <p className="mt-3 border-t border-line pt-2.5 text-[11px] leading-relaxed text-ink-3">{children}</p>;
+  return <p className="mt-4 border-t border-line pt-3 text-[12px] leading-relaxed text-ink-3">{children}</p>;
 }
 
 export function InsightsView() {
@@ -112,7 +152,7 @@ export function InsightsView() {
         ].map(({ label, text, num, suffix, hint }) => (
           <Card key={label} className="p-4">
             <div className="text-xs text-ink-3">{label}</div>
-            <div className="mt-1 font-[family-name:var(--font-display)] text-[28px] font-black tracking-tight tabular">
+            <div className="mt-1 font-[family-name:var(--font-display)] text-[28px] font-medium tracking-tight tabular">
               {/* Whole numbers roll like an odometer (React Bits Counter); mixed text keeps the slide-in. */}
               {num !== undefined ? <Counter value={num} suffix={suffix} fontSize="1em" fontWeight={900} textColor="#1d1a16" stagger={0.04} /> : <AnimatedNumber value={text ?? ""} />}
             </div>
@@ -122,37 +162,42 @@ export function InsightsView() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Card aria-labelledby="focus-chart">
-          <h2 id="focus-chart" className="mb-4 text-[13px] font-medium text-ink-2">
+        <Card aria-labelledby="focus-chart" className="lg:col-span-2">
+          <h2 id="focus-chart" className="mb-5 text-[15px] font-medium text-ink">
             Focus minutes per day
           </h2>
-          {totals.sessions ? <Bars key={range} values={focus} color="#f2b75a" fill="#ffe9a6" unit="min" label="Focus minutes per day" /> : <EmptyState title="No focus sessions in this window">Sessions you complete, end or interrupt appear here.</EmptyState>}
+          {totals.sessions ? <ColumnChart values={focus} unit="min" label="Focus minutes per day" height={224} /> : <EmptyState title="No focus sessions in this window">Sessions you complete, end or interrupt appear here.</EmptyState>}
           <Definition>Active focus time of saved sessions, by the day each session started. Paused time and breaks are excluded.{totals.averageMinutes !== null ? ` Average session: ${totals.averageMinutes} min.` : ""}</Definition>
         </Card>
 
         <Card aria-labelledby="tasks-chart">
-          <h2 id="tasks-chart" className="mb-4 text-[13px] font-medium text-ink-2">
+          <h2 id="tasks-chart" className="mb-5 text-[15px] font-medium text-ink">
             Tasks completed per day
           </h2>
-          {completedTotal ? <Bars key={range} values={completed} color="#6fd0a2" fill="#c8f0dc" unit="tasks" label="Tasks completed per day" /> : <EmptyState title="No tasks completed in this window" />}
+          {completedTotal ? <ColumnChart values={completed} unit="tasks" label="Tasks completed per day" height={144} /> : <EmptyState title="No tasks completed in this window" />}
           <Definition>Tasks marked done on each day. A task reopened later no longer counts.</Definition>
         </Card>
 
-        <Card aria-labelledby="habit-rates" className="lg:col-span-2">
-          <h2 id="habit-rates" className="mb-4 text-[13px] font-medium text-ink-2">
+        <Card aria-labelledby="habit-rates">
+          <h2 id="habit-rates" className="mb-5 text-[15px] font-medium text-ink">
             Habit completion
           </h2>
           {habits.length ? (
-            <ul className="grid gap-x-8 gap-y-4 md:grid-cols-2">
-              {habits.map(({ habit, rate }) => (
-                <li key={habit.id}>
-                  <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
-                    <span className="truncate">{habit.title}</span>
-                    <span className="shrink-0 text-xs text-ink-3 tabular">{rate.due ? `${rate.completed}/${rate.due} due days · ${pct(rate.ratio)}` : "not due in this window"}</span>
-                  </div>
-                  <ProgressBar value={rate.ratio} label={`${habit.title} completion rate`} color="bg-sticky-pink" />
-                </li>
-              ))}
+            // A ranked list with thin bars: a second view of different kind, smaller than the main chart.
+            <ul className="flex flex-col gap-4">
+              {[...habits]
+                .sort((x, y) => (y.rate.ratio ?? -1) - (x.rate.ratio ?? -1))
+                .map(({ habit, rate }) => (
+                  <li key={habit.id}>
+                    <div className="mb-1.5 flex items-baseline justify-between gap-3 text-[14px]">
+                      <span className="truncate text-ink">{habit.title}</span>
+                      <span className="shrink-0 font-mono text-[12px] text-ink-3 tabular">{rate.due ? `${pct(rate.ratio)} · ${rate.completed} of ${rate.due} days` : "not due"}</span>
+                    </div>
+                    <div role="progressbar" aria-label={`${habit.title} completion rate`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((rate.ratio ?? 0) * 100)} className="h-1.5 rounded-full bg-ink/[0.06]">
+                      <div className="h-full rounded-full bg-ink-2 transition-[width] duration-500 ease-[var(--ease-soft)]" style={{ width: `${(rate.ratio ?? 0) * 100}%` }} />
+                    </div>
+                  </li>
+                ))}
             </ul>
           ) : (
             <EmptyState title="No active habits" />

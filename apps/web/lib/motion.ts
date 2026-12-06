@@ -8,7 +8,7 @@
  *  - ui      (state swaps, crossfades)         ~220 ms
  *  - panel   (sections, dialogs, layout)       ~320 ms, interruptible
  *  - ritual  (entering/leaving Focus)          ~560 ms, never blocking
- * Curves: `ease.out` for opacity/state; `spring.settle` for anything spatial.
+ * Curves: one ease-out for everything; `spring.snap` (critically damped, no overshoot) only for drag snapping.
  */
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { useAnimate, useReducedMotion, type Transition, type Variants } from "motion/react";
@@ -23,8 +23,8 @@ export const dur = { micro: 0.14, ui: 0.22, panel: 0.32, ritual: 0.56 } as const
 export const spring = {
   /** Drag previews and snapping: quick, no wobble. */
   snap: { type: "spring", stiffness: 700, damping: 48, mass: 0.6 } satisfies Transition,
-  /** Drops, layout changes, panels: a soft settle with a hint of weight. */
-  settle: { type: "spring", stiffness: 380, damping: 30, mass: 0.8 } satisfies Transition,
+  /** Drops, layout changes, panels: the one ease-out curve, no overshoot. */
+  settle: { duration: 0.32, ease: [0.22, 1, 0.36, 1] } satisfies Transition,
 };
 
 export const t = {
@@ -46,7 +46,7 @@ export const revealGroup = (stagger = 0.07, delay = 0): Variants => ({
 });
 
 /** Brief scale "bump" used when a real value increases. */
-export const bump = { scale: [1, 1.07, 1], transition: { duration: 0.42, ease: ease.out } };
+export const bump = { scale: [1, 1.04, 1], transition: { duration: 0.36, ease: ease.out } };
 
 /** How long a just-completed row stays visible, checked, before moving away. */
 export const COMPLETE_HOLD_MS = 650;
@@ -70,7 +70,7 @@ export function useBump<T extends Element = HTMLDivElement>(value: number) {
   const prev = useRef(value);
   useEffect(() => {
     if (value > prev.current && !calm && scope.current) {
-      animate(scope.current, { scale: [1, 1.07, 1] }, { duration: 0.42, ease: ease.out });
+      animate(scope.current, { scale: [1, 1.04, 1] }, { duration: 0.36, ease: ease.out });
     }
     prev.current = value;
   }, [value, calm, animate, scope]);

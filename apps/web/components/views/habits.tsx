@@ -29,8 +29,10 @@ import { AnimatedNumber, Badge, Button, Card, CheckButton, Dialog, EmptyState, F
 export const HABIT_COLORS = ["sage", "amber", "violet", "sky"] as const;
 export const HABIT_TONE: Record<string, (typeof HABIT_COLORS)[number]> = { sage: "sage", amber: "amber", violet: "violet", sky: "sky" };
 /** Mid-pastel marks: lively on cream; every value is also shown as text. */
-const COLOR_NAME: Record<string, string> = { sage: "Green", amber: "Ochre", violet: "Jade", sky: "Raspberry" };
-const COLOR_VAR: Record<string, string> = { sage: "#3fb583", amber: "#e09a2b", violet: "#2a9d7f", sky: "#e2557a" };
+// Habit identity colours, in this order, checked with the dataviz validator (light surface): every adjacent
+// pair stays apart for colour-blind readers. Two sit under 3:1 on white, so each habit's name is always shown.
+const COLOR_NAME: Record<string, string> = { sage: "Green", amber: "Yellow", violet: "Aqua", sky: "Red" };
+const COLOR_VAR: Record<string, string> = { sage: "#008a17", amber: "#f2a600", violet: "#00b894", sky: "#ec4647" };
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export function scheduleLabel(s: HabitSchedule): string {
@@ -57,7 +59,7 @@ function DayCell({ state, color, size = "sm" }: { state: DayState; color: string
     extra: { background: `color-mix(in srgb, ${color} 40%, transparent)` },
     missed: { background: "rgb(238 143 128 / 0.16)", boxShadow: "inset 0 0 0 1px rgb(238 143 128 / 0.35)" },
     open: { boxShadow: `inset 0 0 0 1.5px ${color}` },
-    paused: { background: "repeating-linear-gradient(45deg, rgb(29 26 22 / 0.10) 0 2px, transparent 2px 5px)" },
+    paused: { background: "repeating-linear-gradient(45deg, rgb(20 20 19 / 0.10) 0 2px, transparent 2px 5px)" },
     not_due: { background: "rgb(29 26 22 / 0.04)" },
     future: { background: "transparent", boxShadow: "inset 0 0 0 1px rgb(29 26 22 / 0.05)" },
     before_start: { background: "transparent" },

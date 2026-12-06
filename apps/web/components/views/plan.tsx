@@ -362,7 +362,7 @@ function TimeGrid({
                 role="group"
                 aria-label={`${formatDateLong(date)} schedule`}
                 className="relative flex-1 touch-none border-l border-line select-none first:border-l-0"
-                style={{ backgroundImage: `repeating-linear-gradient(to bottom, rgb(29 26 22 / 0.05) 0 1px, transparent 1px ${HOUR_PX}px)` }}
+                style={{ backgroundImage: `repeating-linear-gradient(to bottom, rgb(20 20 19 / 0.06) 0 1px, transparent 1px ${HOUR_PX}px)` }}
                 onPointerDown={(e) => {
                   const { minute } = pointToSlot(e.clientX, e.clientY);
                   const s = Math.min(1440 - 15, Math.max(0, Math.floor(minute / 15) * 15));
@@ -408,8 +408,6 @@ function TimeGrid({
                         width: `calc(${100 / p.columns}% - 6px)`,
                       }}
                     >
-                      {/* Drop success: a light trace sweeps across the block once. */}
-                      {landing ? <motion.span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 bg-linear-90 from-transparent via-white/80 to-transparent" initial={{ x: "0%" }} animate={{ x: "400%" }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} /> : null}
                       <span className="relative block truncate font-medium">{p.block.title}</span>
                       {height > 34 ? <span className="block truncate opacity-75">{`${formatTime(p.block.start, tz)} – ${formatTime(p.block.end, tz)}`}</span> : null}
                       <span

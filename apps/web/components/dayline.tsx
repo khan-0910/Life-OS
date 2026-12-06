@@ -79,7 +79,7 @@ export function DaylineBar({ blocks, date, now, tz, arrival }: { blocks: TimeBlo
 export function NowRule({ top }: { top: number }) {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center transition-transform duration-700 ease-[var(--ease-soft)]" style={{ transform: `translateY(${top}px)` }}>
-      <span className="dayline-head ambient-breathe -ml-[6px] size-3 shrink-0 rounded-full" />
+      <span className="dayline-head -ml-[6px] size-3 shrink-0 rounded-full" />
       <span className="dayline-rule h-[2px] flex-1" />
     </div>
   );

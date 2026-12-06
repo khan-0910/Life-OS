@@ -52,7 +52,7 @@ export function GoalsView() {
               const linkedProjects = data.projects.filter((p) => p.goalId === g.id);
               return (
                 <Card lift as="article" key={g.id} className="flex gap-4">
-                  <ProgressRing value={prog.ratio} size={64} stroke={7} gradient={["#ff8fa3", "#ff8a4c"]} label={`${g.title} progress: ${prog.done} of ${prog.total} tasks`}>
+                  <ProgressRing value={prog.ratio} size={64} stroke={7} color="var(--color-accent)" label={`${g.title} progress: ${prog.done} of ${prog.total} tasks`}>
                     <span className="text-xs font-medium tabular">{prog.ratio === null ? "—" : <AnimatedNumber value={`${Math.round(prog.ratio * 100)}%`} />}</span>
                   </ProgressRing>
                   <div className="min-w-0 flex-1">

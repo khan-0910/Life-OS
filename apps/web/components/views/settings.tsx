@@ -17,7 +17,7 @@ function Section({ id, title, description, children }: { id: string; title: stri
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20">
       <Card className="grid gap-6 md:grid-cols-[240px_1fr]">
         <div>
-          <h2 id={`${id}-title`} className="font-[family-name:var(--font-display)] text-[19px] font-bold tracking-[-0.01em]">
+          <h2 id={`${id}-title`} className="font-[family-name:var(--font-display)] text-[19px] font-medium tracking-[-0.01em]">
             {title}
           </h2>
           {description ? <div className="mt-1 text-[13px] text-ink-3">{description}</div> : null}
@@ -243,7 +243,7 @@ function ExtensionSection() {
     <section id="integrations" className="scroll-mt-20">
       <Card className="grid gap-6 md:grid-cols-[240px_1fr]">
         <div>
-          <h2 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-[19px] font-bold tracking-[-0.01em]">
+          <h2 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-[19px] font-medium tracking-[-0.01em]">
             <Globe size={16} aria-hidden /> Browser extension
           </h2>
           <p className="mt-1 text-[13px] text-ink-3">Blocks the domains on your chosen list during focus. Chrome and Edge (Manifest V3).</p>

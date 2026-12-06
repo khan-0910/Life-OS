@@ -10,17 +10,16 @@ import { deletePreset, endFocus, nextFocus, pauseFocus, resumeFocus, savePreset,
 import { formatCountdown, formatDateTime, formatDuration, formatTime } from "@/lib/format";
 import { useNow, useToday } from "@/lib/hooks";
 import { notifyCompanion, useCompanionLastSend, useExtensionConnection } from "@/lib/integrations";
-import { fxThreshold } from "@/lib/fx";
 import { t as motionT } from "@/lib/motion";
 import { getState, useData } from "@/lib/store";
 import { toast } from "../toast";
 import { Badge, Button, Card, Dialog, EmptyState, Field, IconButton, Input, PageHeader, ProgressRing, SectionTitle, Select, cx } from "../ui";
 
-/** Focus is cool lavender→sky; breaks warm to peach→butter; ready settles into mint. */
+/** One colour per phase: the accent while focusing, ochre on a break, green when ready. */
 const PHASE = {
-  focus: { label: "Focus", color: "#ffb38a", gradient: ["#ffb38a", "#ff8a4c"] as [string, string], glow: "#f6dcc6", text: "text-violet" },
-  break: { label: "Break", color: "#ff9a62", gradient: ["#ff9a62", "#f2b75a"] as [string, string], glow: "#ffe2b8", text: "text-amber" },
-  ready: { label: "Ready", color: "#6fd0a2", gradient: ["#6fd0a2", "#ff8a4c"] as [string, string], glow: "#c8f0dc", text: "text-sage" },
+  focus: { label: "Focus", color: "var(--color-accent)", text: "text-accent" },
+  break: { label: "Break", color: "var(--color-amber)", text: "text-amber" },
+  ready: { label: "Ready", color: "var(--color-sage)", text: "text-sage" },
 } as const;
 
 /** Tell the companion what the current run implies. Called only from user actions. */
@@ -105,7 +104,6 @@ function StartPanel() {
     const run = startFocus({ preset, taskId: taskId || null, projectId: task?.projectId ?? null, blocklistId: blocklistId || null });
     syncCompanion(run);
     // Crossing the threshold: a soft lavender bloom (visual only; the session has already started).
-    fxThreshold(["#efe3cc", "#fde2c4"]);
   };
 
   if (!preset) {
@@ -180,7 +178,7 @@ function StartPanel() {
         </Field>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <Button variant="primary" size="lg" onClick={start} className="bg-sticky-yellow text-ink shadow-[3px_3px_0_0_#1d1a16] hover:shadow-[5px_5px_0_0_#1d1a16]">
+        <Button variant="primary" size="lg" onClick={start}>
           <Play size={16} aria-hidden /> Start {preset.focusMinutes}-minute focus
         </Button>
         {!data.blocklists.length ? (
@@ -209,13 +207,6 @@ function ActiveRun({ run }: { run: FocusRun }) {
 
   return (
     <Card className="relative overflow-hidden">
-      {/* Ambient cue: a soft phase-colored glow that breathes slowly only while the clock runs.
-          Opacity-only CSS animation; independent of timer math; off under reduced motion. */}
-      <div
-        aria-hidden
-        className={cx("pointer-events-none absolute -top-28 left-1/2 size-[440px] -translate-x-1/2 rounded-full transition-[opacity] duration-700", running && "ambient-breathe", paused && "opacity-40")}
-        style={{ background: `radial-gradient(circle, ${phase.glow}, transparent 68%)` }}
-      />
       <div className="relative flex flex-col items-center gap-6 py-4">
         <div className="text-center">
           <AnimatePresence mode="wait" initial={false}>
@@ -240,13 +231,7 @@ function ActiveRun({ run }: { run: FocusRun }) {
 
         {/* Linear timing: the ring flows with the clock instead of stepping each tick. */}
         <div className={cx("relative grid place-items-center transition-[filter] duration-700", paused && "saturate-[0.35]")}>
-        {/* Orbiting markers: an outer dotted orbit turns slowly while the clock runs (independent of timer math). */}
-        <svg aria-hidden viewBox="0 0 320 320" className={cx("pointer-events-none absolute size-[300px] text-violet/40", running && "spin-slow")}>
-          <circle cx="160" cy="160" r="152" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2 12" strokeLinecap="round" />
-          <circle cx="160" cy="8" r="5" fill={phase.color} />
-          <circle cx="12" cy="160" r="3.5" fill={phase.gradient[1]} />
-        </svg>
-        <ProgressRing value={ratio} size={264} stroke={12} gradient={phase.gradient} timing="linear" head={running} label={`${phase.label}: ${formatCountdown(remaining)} remaining`}>
+        <ProgressRing value={ratio} size={264} stroke={12} color={phase.color} timing="linear" head={running} label={`${phase.label}: ${formatCountdown(remaining)} remaining`}>
           <div className="text-center">
             <div className={cx("font-mono text-[54px] leading-none font-medium tracking-tight tabular transition-opacity duration-300", paused && "opacity-60")} aria-hidden>
               {run.phase === "ready" ? "—" : formatCountdown(remaining)}
@@ -264,7 +249,7 @@ function ActiveRun({ run }: { run: FocusRun }) {
           {(() => {
             const primary =
               run.phase === "ready"
-                ? { key: "next", variant: "primary" as const, onClick: after(nextFocus), className: "bg-sticky-yellow text-ink shadow-[3px_3px_0_0_#1d1a16] hover:shadow-[5px_5px_0_0_#1d1a16]", icon: <Play size={16} aria-hidden />, label: "Start next focus" }
+                ? { key: "next", variant: "primary" as const, onClick: after(nextFocus), icon: <Play size={16} aria-hidden />, label: "Start next focus" }
                 : paused
                   ? { key: "resume", variant: "primary" as const, onClick: after(resumeFocus), className: "", icon: <Play size={16} aria-hidden />, label: run.phase === "break" && elapsed === 0 ? "Start break" : "Resume" }
                   : { key: "pause", variant: "secondary" as const, onClick: after(pauseFocus), className: "", icon: <Pause size={16} aria-hidden />, label: "Pause" };

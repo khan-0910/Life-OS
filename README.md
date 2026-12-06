@@ -8,8 +8,8 @@ The web planner is the center. It runs in **Local mode**: all data stays in this
 
 | Area | State | Notes |
 | --- | --- | --- |
-| Landing page (`/`) | Done | Animated hero, interactive preview, scroll story, curtain transition into the planner |
-| Pastel visual system + motion | Done | See `docs/MOTION.md`; full reduced-motion mode |
+| Landing page (`/`) | Done | Static page (`apps/web/public/index.html`): GSAP, ScrollTrigger and Lenis; scroll pushes into a live LifeOS screen |
+| Visual system + motion | Done | Off-white, one pink accent, Funnel type; see `docs/MOTION.md`; full reduced-motion mode |
 | Today dashboard | Done | Progress, priorities, due/planned tasks, schedule, habits, next action, explicit rollover, daily review |
 | Plan (day / week / tasks) | Done | Time grid with drag to create/move/resize, keyboard moves, editor dialog; task search and filters |
 | Habits | Done | Daily or weekday schedules, pause/resume, archive, history calendar with backfill, documented streaks |
@@ -32,7 +32,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000 for the landing page, then **Open LifeOS**. A first visit offers a blank start or clearly labeled sample data (removable in Settings → Your data); returning browsers go straight to their planner. App URLs such as `/today` and `/plan` work directly.
+Open http://localhost:3000 for the landing page, then **Try the planner**. A first visit offers a blank start or clearly labeled sample data (removable in Settings → Your data); returning browsers go straight to their planner. App URLs such as `/today` and `/plan` work directly.
 
 ## Commands
 

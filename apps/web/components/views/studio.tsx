@@ -6,14 +6,13 @@
  * is faked); the canvas animation only mirrors what the user has typed.
  * Wheel-of-life ratings are a thinking aid and are not stored.
  */
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, Check, ChartPie, Grid3x3, KeyRound, LayoutTemplate, Plus, Route, Target, Trash2 } from "lucide-react";
+import { ArrowLeft, Check, ChartPie, Grid3x3, KeyRound, Plus, Route, Target, Trash2 } from "lucide-react";
 import { createTask, saveGoal, saveProject } from "@/lib/actions";
-import { fxBurst } from "@/lib/fx";
 import { toast } from "../toast";
-import { Button, Field, Input, cx } from "../ui";
+import { Button, Field, Input, PageHeader, cx } from "../ui";
 
 type TemplateId = "smart" | "okr" | "mandala" | "wheel" | "roadmap";
 
@@ -27,11 +26,10 @@ const TEMPLATES: { id: TemplateId; title: string; blurb: string; color: string; 
 
 const isTemplate = (v: string | null): v is TemplateId => !!v && TEMPLATES.some((t) => t.id === v);
 
-/** Shared "it's real now" moment: confetti from the button + a toast that links to Goals. */
+/** Confirms what was created with a toast that links to Goals. */
 function useCelebrate() {
   const router = useRouter();
-  return (el: Element | null, message: string) => {
-    fxBurst(el);
+  return (_el: Element | null, message: string) => {
     toast(message, { action: { label: "View goals", run: () => router.push("/goals") } });
   };
 }
@@ -64,27 +62,26 @@ export function StudioView({ initial }: { initial: string | null }) {
               {TEMPLATES.map((t, i) => (
                 <motion.li
                   key={t.id}
-                  initial={reduce ? false : { opacity: 0, y: 40, rotate: i % 2 ? 4 : -4, scale: 0.9 }}
-                  animate={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
-                  transition={{ type: "spring", stiffness: 200, damping: 16, delay: i * 0.07 }}
+                  initial={reduce ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1], delay: i * 0.04 }}
                 >
                   <motion.button
                     layoutId={`tpl-${t.id}`}
                     type="button"
                     onClick={() => choose(t.id)}
-                    whileHover={reduce ? undefined : { y: -6, rotate: i % 2 ? 1.2 : -1.2 }}
-                    whileTap={{ scale: 0.97 }}
-                    className={cx("sticky group relative flex h-full min-h-[190px] w-full flex-col justify-between rounded-2xl p-5 text-left text-night", t.color)}
+                    whileTap={{ scale: 0.98 }}
+                    className="lift flex h-full min-h-[176px] w-full flex-col justify-between rounded-2xl border border-line bg-panel p-5 text-left text-ink"
                   >
-                    <span className="flex items-center justify-between">
-                      <span className="grid size-10 place-items-center rounded-xl bg-night text-sticky-yellow" aria-hidden>
+                    <span className="flex items-center justify-between gap-3">
+                      <span className={cx("grid size-10 place-items-center rounded-xl text-ink", t.color)} aria-hidden>
                         {t.icon}
                       </span>
-                      <span className="rounded-full bg-night/10 px-2.5 py-1 text-[11px] font-bold">Makes {t.makes}</span>
+                      <span className="font-mono text-[12px] text-ink-3">Makes {t.makes}</span>
                     </span>
                     <span>
-                      <span className="block font-[family-name:var(--font-display)] text-[24px] leading-tight font-black tracking-tight">{t.title}</span>
-                      <span className="mt-1 block text-[14px] font-medium text-night/80">{t.blurb}</span>
+                      <span className="block font-[family-name:var(--font-display)] text-[22px] leading-tight font-medium tracking-[-0.01em]">{t.title}</span>
+                      <span className="mt-1 block text-[14px] text-ink-2">{t.blurb}</span>
                     </span>
                   </motion.button>
                 </motion.li>
@@ -94,8 +91,8 @@ export function StudioView({ initial }: { initial: string | null }) {
             <motion.div
               key={open}
               layoutId={`tpl-${open}`}
-              className="mt-8 overflow-hidden rounded-3xl border-2 border-night bg-panel shadow-[8px_8px_0_0_var(--color-night)]"
-              transition={{ type: "spring", stiffness: 210, damping: 26 }}
+              className="mt-8 overflow-hidden rounded-2xl border border-line bg-panel"
+              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
             >
               <EditorFrame id={open} onBack={() => choose(null)} />
             </motion.div>
@@ -107,36 +104,7 @@ export function StudioView({ initial }: { initial: string | null }) {
 }
 
 function StudioHero() {
-  return (
-    <motion.section
-      aria-labelledby="studio-title"
-      className="dot-grid-night relative overflow-hidden rounded-[2rem] bg-night px-6 py-10 text-white sm:px-10 sm:py-14"
-      initial={{ opacity: 0, y: 20, scale: 0.97 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ type: "spring", stiffness: 160, damping: 20 }}
-    >
-      <div aria-hidden className="aurora pointer-events-none absolute -top-[420px] -right-[300px] size-[900px] rounded-full opacity-40 [mask-image:radial-gradient(circle,black,transparent_60%)]" />
-      <div aria-hidden className="pointer-events-none absolute right-8 bottom-8 hidden gap-3 xl:flex">
-        {["bg-sticky-yellow", "bg-sticky-pink", "bg-sticky-blue"].map((c, i) => (
-          <motion.span
-            key={c}
-            className={cx("wobble size-16 rounded-md", c)}
-            style={{ ["--r" as string]: `${(i - 1) * 6}deg` }}
-            initial={{ y: -200, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ type: "spring", stiffness: 180, damping: 12, delay: 0.3 + i * 0.12 }}
-          />
-        ))}
-      </div>
-      <p className="relative inline-flex items-center gap-2 rounded-full border border-sticky-yellow/50 px-3 py-1 text-[12px] font-bold text-sticky-yellow">
-        <LayoutTemplate size={14} aria-hidden /> Goal Studio
-      </p>
-      <h1 id="studio-title" className="relative mt-4 max-w-2xl font-[family-name:var(--font-display)] text-[40px] leading-[0.98] font-black tracking-[-0.045em] sm:text-[60px]">
-        Shape a goal, <span className="vivid-text">ship the plan</span>
-      </h1>
-      <p className="relative mt-4 max-w-xl text-[16px] text-white/80">Pick a framework, fill in the canvas, and LifeOS creates the real goal, projects and tasks for you.</p>
-    </motion.section>
-  );
+  return <PageHeader title="Goal Studio" subtitle="Pick a framework and fill in the canvas. LifeOS creates the goal, its projects and dated tasks." />;
 }
 
 function EditorFrame({ id, onBack }: { id: TemplateId; onBack: () => void }) {
@@ -145,23 +113,23 @@ function EditorFrame({ id, onBack }: { id: TemplateId; onBack: () => void }) {
   useEffect(() => headingRef.current?.focus(), [id]);
   return (
     <div>
-      <div className={cx("flex flex-wrap items-center justify-between gap-3 border-b-2 border-night px-5 py-4 sm:px-7", t.color)}>
-        <div className="flex items-center gap-3 text-night">
-          <span className="grid size-10 place-items-center rounded-xl bg-night text-sticky-yellow" aria-hidden>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-7">
+        <div className="flex items-center gap-3 text-ink">
+          <span className={cx("grid size-10 place-items-center rounded-xl text-ink", t.color)} aria-hidden>
             {t.icon}
           </span>
           <div>
-            <h2 ref={headingRef} tabIndex={-1} className="font-[family-name:var(--font-display)] text-[24px] leading-none font-black tracking-tight outline-none">
+            <h2 ref={headingRef} tabIndex={-1} className="font-[family-name:var(--font-display)] text-[24px] leading-none font-medium tracking-tight outline-none">
               {t.title}
             </h2>
-            <p className="mt-1 text-[13px] font-medium text-night/75">{t.blurb}</p>
+            <p className="mt-1 text-[13px] text-ink-3">{t.blurb}</p>
           </div>
         </div>
-        <button type="button" onClick={onBack} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-night px-3 text-[13px] font-bold text-white transition-transform hover:-translate-x-0.5 active:scale-95">
+        <Button variant="secondary" onClick={onBack}>
           <ArrowLeft size={15} aria-hidden /> All templates
-        </button>
+        </Button>
       </div>
-      <motion.div className="p-5 sm:p-7" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18, duration: 0.4 }}>
+      <motion.div className="p-5 sm:p-7" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12, duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>
         {id === "smart" ? <SmartEditor /> : id === "okr" ? <OkrEditor /> : id === "mandala" ? <MandalaEditor /> : id === "wheel" ? <WheelEditor /> : <RoadmapEditor />}
       </motion.div>
     </div>
@@ -211,24 +179,20 @@ function SmartEditor() {
         ))}
         <Field label="Time-bound — by when?">{(id, d) => <Input id={id} aria-describedby={d} type="date" value={v.t} onChange={(e) => setV({ ...v, t: e.target.value })} className="w-fit" />}</Field>
       </div>
-      <div aria-hidden className="flex flex-col items-center justify-center gap-5 rounded-2xl bg-night p-6" style={{ perspective: 700 }}>
+      <div aria-hidden className="flex flex-col items-center justify-center gap-5 rounded-2xl bg-raised p-6">
         <div className="flex gap-1.5">
           {[...SMART, { key: "t", letter: "T", word: "Time-bound", color: "bg-sticky-lime" }].map((f, i) => (
-            <motion.div
+            <div
               key={f.key}
-              className={cx("flex size-12 items-center justify-center rounded-lg font-[family-name:var(--font-display)] text-[26px] font-black", filled[i] ? cx(f.color, "text-night") : "bg-white/10 text-white/40")}
-              animate={{ rotateY: filled[i] ? 360 : 0, scale: filled[i] ? [1, 1.25, 1] : 1 }}
-              transition={{ rotateY: { type: "spring", stiffness: 160, damping: 14 }, scale: { duration: 0.45, ease: "easeOut" } }}
+              className={cx("flex size-12 items-center justify-center rounded-lg font-[family-name:var(--font-display)] text-[24px] font-medium transition-colors duration-200", filled[i] ? cx(f.color, "text-ink") : "bg-panel text-ink-3")}
             >
               {f.letter}
-            </motion.div>
+            </div>
           ))}
         </div>
-        <p className="text-center text-[15px] font-bold text-white">
-          {count === 5 ? <span className="vivid-text">Perfectly SMART.</span> : `${count} of 5 filled`}
-        </p>
-        <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
-          <motion.div className="dayline-fill h-full origin-left rounded-full" animate={{ scaleX: count / 5 }} transition={{ type: "spring", stiffness: 120, damping: 18 }} />
+        <p className="text-center text-[15px] font-medium text-ink">{count} of 5 filled</p>
+        <div className="h-2 w-full overflow-hidden rounded-full bg-ink/[0.06]">
+          <motion.div className="h-full origin-left rounded-full bg-accent" animate={{ scaleX: count / 5 }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }} />
         </div>
       </div>
       <div className="lg:col-span-2">
@@ -268,7 +232,7 @@ function OkrEditor() {
           <AnimatePresence initial={false}>
             {krs.map((k, i) => (
               <motion.li key={i} layout initial={{ opacity: 0, x: -30, height: 0 }} animate={{ opacity: 1, x: 0, height: "auto" }} exit={{ opacity: 0, x: 30, height: 0 }} className="flex items-center gap-2">
-                <span className={cx("grid size-9 shrink-0 place-items-center rounded-lg text-[13px] font-black transition-colors", k.trim() ? "bg-sticky-yellow text-night" : "bg-hover text-ink-3")} aria-hidden>
+                <span className={cx("grid size-9 shrink-0 place-items-center rounded-lg text-[13px] font-medium transition-colors", k.trim() ? "bg-sticky-yellow text-ink" : "bg-hover text-ink-3")} aria-hidden>
                   KR{i + 1}
                 </span>
                 <Input aria-label={`Key result ${i + 1}`} value={k} onChange={(e) => setKrs(krs.map((x, j) => (j === i ? e.target.value : x)))} placeholder={["Publish 12 posts", "Reach 1,000 readers", "Guest on 2 podcasts", "Grow open rate to 50%", "Launch a referral offer"][i]} maxLength={200} />
@@ -319,8 +283,8 @@ function MandalaEditor() {
         {Array.from({ length: 9 }, (_, cell) => {
           if (cell === 4) {
             return (
-              <motion.div key="core" className="sticky relative flex aspect-square flex-col justify-center rounded-xl bg-night p-2.5 sm:p-4" animate={core.trim() && !reduce ? { scale: [1, 1.06, 1] } : undefined} transition={{ duration: 0.4 }}>
-                <label htmlFor="mandala-core" className="mb-1 text-[10px] font-semibold text-sticky-yellow sm:text-[11px]">
+              <motion.div key="core" className="relative flex aspect-square flex-col justify-center rounded-xl bg-raised p-2.5 sm:p-4">
+                <label htmlFor="mandala-core" className="mb-1 text-[10px] font-semibold text-ink sm:text-[11px]">
                   Core goal
                 </label>
                 <textarea
@@ -329,24 +293,22 @@ function MandalaEditor() {
                   onChange={(e) => setCore(e.target.value)}
                   maxLength={200}
                   placeholder="Become a confident cook"
-                  className="h-full w-full resize-none bg-transparent text-[13px] leading-tight font-bold text-white placeholder:text-white/40 focus:outline-none sm:text-[17px]"
+                  className="h-full w-full resize-none bg-transparent text-[13px] leading-tight font-medium text-ink placeholder:text-ink-3 focus:outline-none sm:text-[17px]"
                 />
               </motion.div>
             );
           }
           const i = RING.indexOf(cell);
           const val = areas[i]!;
-          const r = Math.floor(cell / 3) - 1;
-          const c = (cell % 3) - 1;
           return (
             <motion.div
               key={cell}
-              initial={reduce ? false : { x: -c * 60, y: -r * 60, scale: 0.3, opacity: 0 }}
-              animate={{ x: 0, y: 0, scale: 1, opacity: 1 }}
-              transition={{ type: "spring", stiffness: 220, damping: 15, delay: 0.1 + i * 0.05 }}
-              className={cx("sticky relative flex aspect-square flex-col rounded-xl p-2.5 transition-[filter] sm:p-4", AREA_COLORS[i], !val.trim() && "saturate-[0.55]")}
+              initial={reduce ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1], delay: i * 0.03 }}
+              className={cx("relative flex aspect-square flex-col rounded-xl p-2.5 transition-[filter] sm:p-4", AREA_COLORS[i], !val.trim() && "saturate-[0.55]")}
             >
-              <label htmlFor={`mandala-${i}`} className="mb-1 text-[10px] font-semibold text-night/60 sm:text-[11px]">
+              <label htmlFor={`mandala-${i}`} className="mb-1 text-[11px] font-medium text-ink-2 sm:text-[12px]">
                 Area {i + 1}
               </label>
               <textarea
@@ -355,7 +317,7 @@ function MandalaEditor() {
                 onChange={(e) => setAreas(areas.map((a, j) => (j === i ? e.target.value : a)))}
                 maxLength={200}
                 placeholder={["Knife skills", "Weekly meal plan", "Learn 10 recipes", "Spices", "Host a dinner", "Bread", "Budget", "Kitchen setup"][i]}
-                className="h-full w-full resize-none bg-transparent text-[12px] leading-tight font-bold text-night placeholder:text-night/35 focus:outline-none sm:text-[15px]"
+                className="h-full w-full resize-none bg-transparent text-[12px] leading-tight font-medium text-ink placeholder:text-ink/35 focus:outline-none sm:text-[15px]"
               />
             </motion.div>
           );
@@ -372,7 +334,6 @@ const LIFE_AREAS = ["Health", "Career", "Money", "People", "Growth", "Fun", "Hom
 
 function WheelEditor() {
   const celebrate = useCelebrate();
-  const uid = useId();
   const [scores, setScores] = useState<number[]>([6, 6, 6, 6, 6, 6, 6, 6]);
   const lowest = useMemo(() => scores.indexOf(Math.min(...scores)), [scores]);
   const [title, setTitle] = useState("");
@@ -397,35 +358,29 @@ function WheelEditor() {
   };
   return (
     <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,360px)_1fr]">
-      <div className="relative mx-auto w-full max-w-[360px] rounded-[2rem] bg-night p-3" aria-hidden>
+      <div className="relative mx-auto w-full max-w-[360px] rounded-2xl border border-line bg-panel p-3" aria-hidden>
         <svg viewBox="-24 -6 348 312" className="w-full">
-          <defs>
-            <radialGradient id={`${uid}-g`}>
-              <stop offset="0" stopColor="#ffd84d" stopOpacity="0.9" />
-              <stop offset="1" stopColor="#ff5a36" stopOpacity="0.55" />
-            </radialGradient>
-          </defs>
           {[2, 4, 6, 8, 10].map((v) => (
-            <circle key={v} cx={C} cy={C} r={(v / 10) * R} fill="none" stroke="rgb(255 255 255 / 0.12)" />
+            <circle key={v} cx={C} cy={C} r={(v / 10) * R} fill="none" stroke="rgb(20 20 19 / 0.08)" />
           ))}
           {LIFE_AREAS.map((a, i) => {
             const [x, y] = pt(i, 10);
             const [lx, ly] = pt(i, 11.6);
             return (
               <g key={a}>
-                <line x1={C} y1={C} x2={x} y2={y} stroke="rgb(255 255 255 / 0.12)" />
-                <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle" fontSize="11" fontWeight="700" fill={i === lowest ? "#ffd84d" : "rgb(255 255 255 / 0.8)"}>
+                <line x1={C} y1={C} x2={x} y2={y} stroke="rgb(20 20 19 / 0.08)" />
+                <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle" fontSize="12" fontWeight={i === lowest ? 500 : 400} fill={i === lowest ? "#141413" : "#696964"}>
                   {a}
                 </text>
               </g>
             );
           })}
-          <motion.polygon points={poly} fill={`url(#${uid}-g)`} stroke="#ffd84d" strokeWidth="2.5" strokeLinejoin="round" animate={{ points: poly }} transition={{ type: "spring", stiffness: 140, damping: 14 }} />
+          <motion.polygon points={poly} fill="rgb(208 16 111 / 0.1)" stroke="#d0106f" strokeWidth="2" strokeLinejoin="round" animate={{ points: poly }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }} />
           {scores.map((v, i) => {
             const [x, y] = pt(i, v);
-            return <motion.circle key={i} r={i === lowest ? 7 : 5} fill={i === lowest ? "#ff9ec7" : "#fff"} animate={{ cx: x, cy: y }} transition={{ type: "spring", stiffness: 140, damping: 14 }} />;
+            return <motion.circle key={i} r={i === lowest ? 6 : 4} fill="#d0106f" stroke="#ffffff" strokeWidth="2" animate={{ cx: x, cy: y }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }} />;
           })}
-          <text x={C} y={C + 4} textAnchor="middle" fontSize="13" fontWeight="900" fill="#12301f" className="tabular">
+          <text x={C} y={C + 4} textAnchor="middle" fontSize="14" fontWeight="500" fill="#141413" className="tabular" fontFamily="var(--font-mono)">
             {avg.toFixed(1)}
           </text>
         </svg>
@@ -436,14 +391,14 @@ function WheelEditor() {
           {LIFE_AREAS.map((a, i) => (
             <label key={a} className="block">
               <span className="flex justify-between text-[13px] font-semibold text-ink-2">
-                <span className={cx(i === lowest && "text-hot")}>{a}</span>
-                <span className="tabular font-black text-ink">{scores[i]}</span>
+                <span className={cx(i === lowest && "text-accent")}>{a}</span>
+                <span className="tabular font-medium text-ink">{scores[i]}</span>
               </span>
               <input type="range" min={1} max={10} value={scores[i]} onChange={(e) => setScores(scores.map((s, j) => (j === i ? Number(e.target.value) : s)))} className="mt-1 w-full accent-electric" />
             </label>
           ))}
         </div>
-        <div className="mt-5 rounded-2xl border-2 border-dashed border-hot/40 bg-sticky-pink/20 p-4">
+        <div className="mt-5 rounded-2xl border border-dashed border-hot/40 bg-sticky-pink/20 p-4">
           <Field label={`Goal for your lowest area (${LIFE_AREAS[lowest]})`}>
             {(id, d) => (
               <Input
@@ -499,7 +454,7 @@ function RoadmapEditor() {
   return (
     <div className="grid gap-6">
       <Field label="Goal at the end of the road">{(id, dd) => <Input id={id} aria-describedby={dd} value={goal} onChange={(e) => setGoal(e.target.value)} placeholder="Launch my portfolio site" maxLength={200} />}</Field>
-      <div className="dot-grid overflow-hidden rounded-2xl border border-line bg-[#fffdf6] p-3" aria-hidden>
+      <div className=" overflow-hidden rounded-2xl border border-line bg-[#fffdf6] p-3" aria-hidden>
         <svg viewBox={`0 0 ${W} 160`} className="w-full">
           <defs>
             <linearGradient id="road-ed" x1="0" x2="1">
@@ -513,7 +468,7 @@ function RoadmapEditor() {
             {sorted.map((m, i) => {
               const [x, y] = pts[i]!;
               return (
-                <motion.g key={m.title + i} initial={{ opacity: 0, y: -30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ type: "spring", stiffness: 260, damping: 14, delay: i * 0.08 }}>
+                <motion.g key={m.title + i} initial={{ opacity: 0, y: -30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1], delay: i * 0.08 }}>
                   <circle cx={x} cy={y} r="11" fill="#ffd84d" stroke="#12301f" strokeWidth="3" />
                   <text x={x} y={y + 30} textAnchor="middle" fontSize="12" fontWeight="800" fill="#1d1a16">
                     {m.title.length > 18 ? `${m.title.slice(0, 17)}…` : m.title}
@@ -537,7 +492,7 @@ function RoadmapEditor() {
       <ul className="grid gap-2.5">
         {ms.map((m, i) => (
           <li key={i} className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-night text-[13px] font-black text-sticky-yellow" aria-hidden>
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-raised text-[13px] font-medium text-ink" aria-hidden>
               {i + 1}
             </span>
             <Input aria-label={`Milestone ${i + 1}`} value={m.title} onChange={(e) => setMs(ms.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} placeholder={["Pick a design", "Write case studies", "Go live", "Share it", "Collect feedback", "Iterate"][i]} maxLength={200} className="min-w-0 flex-1" />

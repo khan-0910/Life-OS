@@ -98,7 +98,7 @@ export function TodayView() {
               {/* The page names its context instead of greeting (unslop): "Today", or "Sam's day" with a display name. */}
               {data.settings.displayName ? `${data.settings.displayName}'s day` : "Today"}
             </p>
-            <h1 className="mt-0.5 font-[family-name:var(--font-display)] text-[32px] leading-tight font-black tracking-[-0.03em] sm:text-[40px]">{formatDateLong(today)}</h1>
+            <h1 className="mt-0.5 font-[family-name:var(--font-display)] text-[32px] leading-tight font-medium tracking-[-0.03em] sm:text-[40px]">{formatDateLong(today)}</h1>
           </div>
           <Button onClick={() => setReviewOpen(true)}>
             <ClipboardCheck size={15} aria-hidden /> {data.reviews.some((r) => r.date === today) ? "Edit today's review" : "Review the day"}
@@ -113,14 +113,13 @@ export function TodayView() {
             Daily progress
           </h2>
           <div className="grid grid-cols-3 gap-3">
-            <Stat fxTarget="tasks" gradient={["#6fd0a2", "#ff8a4c"]} ring={taskRatio} label="Tasks" value={`${view.doneToday.length}/${taskTotal}`} count={[view.doneToday.length, taskTotal]} hint="done today" bumpOn={view.doneToday.length} />
-            <Stat fxTarget="habits" gradient={["#ff8fa3", "#ffb38a"]} ring={habitRatio} label="Habits" value={`${view.habitsDone.length}/${view.habits.length}`} count={[view.habitsDone.length, view.habits.length]} hint="due today" bumpOn={view.habitsDone.length} />
-            <Stat fxTarget="focus" gradient={["#ff9a62", "#f2b75a"]} ring={null} label="Focus" value={view.focusMs ? formatDuration(view.focusMs) : "0 min"} hint="saved sessions" bumpOn={view.focusMs} />
+            <Stat fxTarget="tasks" ring={taskRatio} label="Tasks" value={`${view.doneToday.length}/${taskTotal}`} count={[view.doneToday.length, taskTotal]} hint="done today" bumpOn={view.doneToday.length} />
+            <Stat fxTarget="habits" ring={habitRatio} label="Habits" value={`${view.habitsDone.length}/${view.habits.length}`} count={[view.habitsDone.length, view.habits.length]} hint="due today" bumpOn={view.habitsDone.length} />
+            <Stat fxTarget="focus" ring={null} label="Focus" value={view.focusMs ? formatDuration(view.focusMs) : "0 min"} hint="saved sessions" bumpOn={view.focusMs} />
           </div>
         </Card>
 
         <Card lift className="relative overflow-hidden" aria-labelledby="next-title">
-          <div aria-hidden className="ambient-breathe pointer-events-none absolute -top-20 -right-16 size-56 rounded-full bg-[radial-gradient(circle,#ffd3de,transparent_65%)]" />
           <h2 id="next-title" className="text-[13px] font-medium text-ink-2">
             Next action
           </h2>
@@ -284,7 +283,6 @@ export function TodayView() {
 
 function Stat({
   ring,
-  gradient,
   label,
   value,
   hint,
@@ -293,7 +291,6 @@ function Stat({
   count,
 }: {
   ring: number | null;
-  gradient: [string, string];
   label: string;
   value: string;
   hint: string;
@@ -308,7 +305,7 @@ function Stat({
   return (
     <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
       <div ref={scope} data-fx-target={fxTarget} className="rounded-full">
-        <ProgressRing value={ring} gradient={gradient} stroke={6} label={`${label}: ${value} ${hint}`} size={56}>
+        <ProgressRing value={ring} color="var(--color-accent)" stroke={5} label={`${label}: ${value} ${hint}`} size={56}>
           <span className="text-[11px] font-medium text-ink-2 tabular">{ring === null ? "" : <Counter value={Math.round(ring * 100)} suffix="%" fontSize="1em" fontWeight={600} textColor="#4a443b" fade={0} />}</span>
         </ProgressRing>
       </div>
@@ -330,8 +327,8 @@ function NextAction({ title, detail, href, cta }: { title: string; detail: strin
         <p className="text-lg leading-snug font-medium text-ink">{title}</p>
         <p className="mt-1 text-[13px] text-ink-3">{detail}</p>
       </div>
-      <Link href={href} className="inline-flex h-9 w-fit items-center gap-2 rounded-lg border-2 border-ink bg-sticky-yellow px-3.5 text-sm font-semibold text-ink shadow-[3px_3px_0_0_#1d1a16] transition-[transform,box-shadow] hover:-translate-y-px hover:shadow-[5px_5px_0_0_#1d1a16] active:scale-[0.97]">
-        <Timer size={15} aria-hidden /> {cta} <ArrowRight size={14} aria-hidden className="nudge-x" />
+      <Link href={href} className="inline-flex h-9 w-fit items-center gap-2 rounded-lg bg-accent px-3.5 text-sm font-medium text-accent-ink transition-[background-color,transform] hover:bg-hot active:scale-[0.98]">
+        <Timer size={15} aria-hidden /> {cta} <ArrowRight size={14} aria-hidden className="" />
       </Link>
     </div>
   );
@@ -341,8 +338,8 @@ function FirstRun() {
   return (
     <div className="mx-auto max-w-2xl py-6 sm:py-12">
       <p className="text-sm text-sage">Today</p>
-      <h1 className="mt-2 font-[family-name:var(--font-display)] text-[40px] leading-tight font-black tracking-[-0.03em]">
-        Your daybook is <span className="ink-gradient">ready</span>
+      <h1 className="mt-2 font-[family-name:var(--font-display)] text-[40px] leading-tight font-medium tracking-[-0.03em]">
+        Your daybook is <span className="">ready</span>
       </h1>
       <p className="mt-3 text-[15px] text-ink-2">
         Your Today screen fills in as you add tasks, time blocks and habits. You&apos;re in <strong className="font-medium text-ink">Local mode</strong>: everything stays in this browser, nothing is uploaded.
@@ -373,7 +370,7 @@ function FirstStep({ icon, title, body, href, onClick }: { icon: React.ReactNode
       <span className="mt-0.5 block text-xs text-ink-3">{body}</span>
     </>
   );
-  const cls = "lift block rounded-3xl border-2 border-ink bg-panel p-4 text-left";
+  const cls = "lift block rounded-3xl border border-line bg-panel p-4 text-left";
   return onClick ? (
     <button type="button" className={cls} onClick={onClick}>
       {inner}

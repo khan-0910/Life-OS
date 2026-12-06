@@ -25,7 +25,7 @@ export function RolloverPanel({ tasks, today }: { tasks: Task[]; today: ISODate 
     toast(`${ids.length} task${ids.length === 1 ? "" : "s"} ${label}`, { action: { label: "Undo", run: () => tasks.forEach((t) => planTasksFor([t.id], t.plannedFor)) } });
   };
   return (
-    <section aria-labelledby="rollover-title" className="rounded-3xl border-2 border-ink bg-butter p-4 shadow-[5px_5px_0_0_#1d1a16] sm:p-5">
+    <section aria-labelledby="rollover-title" className="rounded-3xl border border-line bg-butter p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="rollover-title" className="flex items-center gap-2 text-sm font-medium text-amber">

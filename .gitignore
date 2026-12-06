@@ -22,3 +22,7 @@ playwright-report/
 .DS_Store
 Thumbs.db
 .claude/
+
+# taste-skill gate state and screenshots
+.taste-skill/
+shots/

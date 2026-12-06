@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LifeOS: a personal day planner that lives in your browser</title>
+<meta name="description" content="Plan tasks into time blocks, grow habits, tie work to goals and run focus sessions. Free, no account, and your plan never leaves this device.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="LifeOS: a personal day planner that lives in your browser">
+<meta property="og:description" content="Tasks, time blocks, habits, goals and focus sessions in one planner that keeps your data on your device.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f4efe6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@300..700&family=Funnel+Sans:wght@400..600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+html,body{background:#f4efe6;margin:0}
+:root{
+  --bg:#f4efe6; --paper:#fbf8f2; --ink:#141413; --ink-2:#4d4a44; --ink-3:#6f6a61; --line:rgb(20 20 19/.1);
+  --accent:#d0106f; --accent-deep:#b80d62; --accent-soft:#fbe3ef;
+  --mint:#dff0e3; --blush:#f9dde8; --butter:#f7ebc6; --peach:#f8dfcd; --sage:#2f7d4f;
+  --display:"Funnel Display",system-ui,sans-serif; --text:"Funnel Sans",system-ui,sans-serif; --mono:"DM Mono",ui-monospace,monospace;
+  --ease:cubic-bezier(.22,1,.36,1); --ease-expo:cubic-bezier(.16,1,.3,1);
+  --gut:clamp(20px,4.4vw,64px);
+}
+*{box-sizing:border-box}
+body{color:var(--ink);font:400 16px/1.55 var(--text);-webkit-font-smoothing:antialiased;overflow-x:clip}
+::selection{background:var(--accent-soft);color:var(--ink)}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.wrap{width:min(100% - 2*var(--gut),1280px);margin-inline:auto}
+.mono{font-family:var(--mono);letter-spacing:.02em}
+.muted{color:var(--ink-3)}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px}
+.skip:focus{top:12px}
+
+/* ---------- nav: one glass material ---------- */
+.glass{background:rgb(251 248 242/.62);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border:1px solid rgb(255 255 255/.7);box-shadow:0 4px 18px rgb(20 20 19/.06)}
+.nav{position:fixed;inset:14px 0 auto;z-index:50;pointer-events:none}
+.nav__bar{pointer-events:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;height:56px;padding:0 8px 0 18px;border-radius:999px;transition:transform .5s var(--ease),background .3s}
+.nav.is-hidden .nav__bar{transform:translateY(-110px)}
+.logo{display:flex;align-items:center;gap:9px;font:500 19px/1 var(--display);letter-spacing:-.01em}
+.logo svg{color:var(--accent)}
+.nav__links{display:flex;gap:4px}
+.nav__links a{font-size:14px;padding:8px 14px;border-radius:999px;color:var(--ink-2);transition:background .2s,color .2s}
+.nav__links a:hover{background:rgb(20 20 19/.06);color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 8px 0 22px;border-radius:999px;font:500 15px/1 var(--text);white-space:nowrap;transition:transform .25s var(--ease),background .25s,box-shadow .25s;will-change:transform}
+.btn:active{transform:scale(.97)}
+.btn__chip{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;transition:transform .35s var(--ease)}
+.btn:hover .btn__chip{transform:rotate(-45deg)}
+.btn--primary{background:var(--ink);color:#fff}
+.btn--primary .btn__chip{background:var(--accent)}
+.btn--primary:hover{box-shadow:0 10px 28px -10px rgb(208 16 111/.55)}
+.btn--ghost{padding:0 22px}
+.btn--sm{height:40px;font-size:14px;padding-left:18px}
+.btn--sm .btn__chip{width:26px;height:26px}
+
+/* ---------- hero: bonsai under a cream sky ---------- */
+.hero{position:relative;height:100vh;height:100svh;min-height:640px;overflow:clip;display:grid;place-items:center;text-align:center}
+.hero__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%;opacity:0;transform:scale(1.06);transition:opacity .9s var(--ease),transform 2.2s var(--ease)}
+.hero__video.is-ready{opacity:1;transform:scale(1)}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:32%;background:linear-gradient(to bottom,rgb(244 239 230/0),var(--bg));pointer-events:none}
+.hero__inner{position:relative;z-index:2;max-width:980px;padding:0 var(--gut);margin-top:-6vh}
+.badge{display:inline-flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:999px;font-size:13px;color:var(--ink-2)}
+.badge b{font-weight:500;background:var(--ink);color:#fff;border-radius:999px;padding:4px 10px;font-size:12px}
+h1{font:400 clamp(44px,6.6vw,100px)/.94 var(--display);letter-spacing:-.045em;margin:22px 0 0}
+h1 .line{display:block;white-space:nowrap}
+h1 .soft{color:var(--ink-3)}
+.word{display:inline-block}
+.hero__sub{max-width:34rem;margin:22px auto 0;font-size:clamp(16px,1.35vw,19px);color:var(--ink-2)}
+.hero__ctas{display:flex;gap:12px;justify-content:center;margin-top:30px;flex-wrap:wrap}
+.hero__foot{position:absolute;z-index:2;left:0;right:0;bottom:26px;display:flex;justify-content:space-between;align-items:end;padding:0 var(--gut);font-size:12px;color:var(--ink-3)}
+.scroll-hint{display:flex;flex-direction:column;align-items:center;gap:10px;text-transform:uppercase;letter-spacing:.18em;font-size:11px}
+.scroll-hint i{position:relative;width:1.5px;height:30px;background:rgb(20 20 19/.15);overflow:hidden}
+.scroll-hint i::after{content:"";position:absolute;left:0;top:-40%;width:100%;height:40%;background:var(--ink);animation:drip 1.7s cubic-bezier(.6,0,.4,1) infinite}
+@keyframes drip{to{top:100%}}
+
+/* ---------- the signature: scroll into the planner ---------- */
+.stage{position:relative;height:340vh}
+.stage__sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:clip;display:grid;place-items:center;perspective:1400px}
+.stage__title{position:absolute;top:13vh;left:0;right:0;text-align:center;z-index:2;padding:0 var(--gut)}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0}
+h2{font:400 clamp(36px,5vw,72px)/.98 var(--display);letter-spacing:-.04em;margin:14px 0 0}
+.stage__steps{position:absolute;bottom:4vh;left:0;right:0;display:flex;justify-content:center;gap:8px;z-index:3}
+.stage__steps span{font:500 12px/1 var(--mono);letter-spacing:.06em;padding:9px 14px;border-radius:999px;color:var(--ink-3);background:rgb(251 248 242/.7);border:1px solid var(--line);transition:background .35s,color .35s,border-color .35s}
+.stage__steps span.is-on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* the app window, drawn in HTML */
+.app{position:relative;width:min(1180px,92vw);height:min(680px,72vh);border-radius:22px;background:#fff;border:1px solid var(--line);box-shadow:0 40px 90px -40px rgb(20 20 19/.45),0 2px 6px rgb(20 20 19/.05);overflow:hidden;display:grid;grid-template-rows:44px 1fr;transform-origin:50% 0;will-change:transform}
+.app__bar{display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink-3)}
+.dots{display:flex;gap:7px}.dots i{width:11px;height:11px;border-radius:50%;background:#e4e0d8}
+.app__body{display:grid;grid-template-columns:210px 1fr;min-height:0}
+.side{border-right:1px solid var(--line);padding:16px 10px;display:flex;flex-direction:column;gap:2px;font-size:14px;color:var(--ink-2);background:#fcfbf9}
+.side .logo{font-size:17px;padding:4px 10px 16px}
+.side span{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:9px}
+.side span.on{background:#f0eee9;color:var(--ink);font-weight:500}
+.side span i{width:16px;height:16px;border:1.6px solid currentColor;border-radius:5px;opacity:.55}
+.main{padding:22px 26px;overflow:hidden;display:grid;grid-template-columns:1.25fr .9fr;grid-template-rows:auto auto 1fr;gap:16px 18px;align-content:start}
+.main__head{grid-column:1/-1;display:flex;justify-content:space-between;align-items:end}
+.main__head h3{font:400 30px/1 var(--display);letter-spacing:-.03em;margin:4px 0 0}
+.chip-btn{background:var(--accent);color:#fff;font-size:13px;font-weight:500;padding:8px 14px;border-radius:9px}
+.dayline{grid-column:1/-1;position:relative;height:30px}
+.dayline__track{position:absolute;left:0;right:0;top:12px;height:5px;border-radius:9px;background:#efece6}
+.dayline__fill{position:absolute;left:0;top:12px;height:5px;width:100%;border-radius:9px;background:linear-gradient(90deg,#e86aa7,var(--accent));transform-origin:0 50%;transform:scaleX(var(--now,.38))}
+.dayline__blk{position:absolute;top:8px;height:13px;border-radius:5px}
+.dayline__head{position:absolute;top:6px;left:calc(var(--now,.38)*100%);width:17px;height:17px;margin-left:-8px;border-radius:50%;background:#fff;box-shadow:0 0 0 2.5px var(--accent)}
+.dayline__ticks{position:absolute;top:26px;left:0;right:0;display:flex;justify-content:space-between;font:400 10.5px/1 var(--mono);color:var(--ink-3)}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:#fff}
+.card h4{margin:0 0 12px;font:500 13px/1 var(--text);color:var(--ink-2)}
+.rings{display:flex;gap:22px;align-items:center}
+.ring{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink-2)}
+.ring svg{width:58px;height:58px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:6}
+.ring .tr{stroke:#efece6}
+.ring .val{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:157;stroke-dashoffset:calc(157 - 157*var(--p,0));transition:stroke-dashoffset .5s var(--ease)}
+.ring b{display:block;font:500 20px/1.1 var(--display);color:var(--ink)}
+.tasks{display:flex;flex-direction:column}
+.task{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.task:first-of-type{border-top:0}
+.task .box{width:20px;height:20px;border-radius:50%;border:1.6px solid rgb(20 20 19/.3);display:grid;place-items:center;transition:background .35s var(--ease),border-color .35s}
+.task .box svg{width:12px;height:12px;stroke:#fff;stroke-width:2.4;fill:none;stroke-dasharray:14;stroke-dashoffset:14;transition:stroke-dashoffset .4s var(--ease) .08s}
+.task.done .box{background:var(--sage);border-color:var(--sage)}
+.task.done .box svg{stroke-dashoffset:0}
+.task span{transition:color .35s}
+.task.done span{color:var(--ink-3);text-decoration:line-through;text-decoration-color:rgb(20 20 19/.3)}
+.task small{margin-left:auto;font:400 12px/1 var(--mono);color:var(--ink-3)}
+.task .pri{color:#c4320a}
+.cols{display:flex;align-items:end;gap:10px;height:120px;border-bottom:1px solid rgb(20 20 19/.14);padding:0 4px}
+.cols span{flex:1;max-width:24px;margin:0 auto;border-radius:4px 4px 0 0;background:rgb(20 20 19/.13);transform-origin:50% 100%;transform:scaleY(var(--g,0));height:var(--h)}
+.cols span.today{background:var(--accent)}
+.cols-x{display:flex;justify-content:space-between;font:400 10.5px/1 var(--mono);color:var(--ink-3);padding:7px 4px 0}
+.sched{display:flex;flex-direction:column;gap:8px;font-size:13px}
+.sched div{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:start}
+.sched time{font:400 12px/1.5 var(--mono);color:var(--ink-3)}
+.sched p{margin:0;padding:6px 10px;border-radius:8px;border-left:3px solid var(--c);background:color-mix(in oklab,var(--c) 13%,white)}
+
+/* ---------- manifesto: words light up as you read ---------- */
+.manifesto{padding:22vh 0 18vh}
+.manifesto p{margin:0;font:400 clamp(30px,4.2vw,60px)/1.12 var(--display);letter-spacing:-.03em;max-width:1120px}
+.js .manifesto .w{opacity:.16}
+.manifesto .w.hl{color:var(--accent)}
+
+/* ---------- features: sticky cards that stack ---------- */
+.features{padding-bottom:12vh}
+.features__head{margin-bottom:8vh}
+.fcard{position:sticky;top:calc(12vh + var(--i)*22px);height:min(560px,72vh);margin-bottom:6vh;border-radius:30px;display:grid;grid-template-columns:1fr 1.05fr;gap:40px;padding:clamp(28px,4vw,56px);overflow:hidden;transform-origin:50% 0;will-change:transform;border:1px solid rgb(20 20 19/.06)}
+.fcard:nth-of-type(1){background:var(--mint)}
+.fcard:nth-of-type(2){background:var(--blush)}
+.fcard:nth-of-type(3){background:var(--butter)}
+.fcard:nth-of-type(4){background:var(--peach)}
+.fcard__n{font:500 13px/1 var(--mono);letter-spacing:.12em;color:var(--ink-3)}
+.fcard h3{font:400 clamp(30px,3.6vw,52px)/1 var(--display);letter-spacing:-.035em;margin:18px 0 0}
+.fcard p{max-width:30rem;font-size:17px;color:var(--ink-2);margin:18px 0 0}
+.fcard ul{list-style:none;padding:0;margin:26px 0 0;display:flex;flex-direction:column;gap:10px;font-size:15px}
+.fcard li{display:flex;gap:10px;align-items:center}
+.fcard li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ink)}
+.fvis{align-self:center;justify-self:center;width:100%;max-width:460px;background:#fff;border-radius:20px;padding:24px;box-shadow:0 30px 60px -34px rgb(20 20 19/.35)}
+.fvis h4{margin:0 0 4px;font:500 15px/1.2 var(--text)}
+.fvis .sub{font:400 12px/1.4 var(--mono);color:var(--ink-3)}
+/* habits: a streak grid that fills */
+.streak{display:grid;grid-template-columns:repeat(10,1fr);gap:7px;margin-top:20px}
+.streak i{aspect-ratio:1;border-radius:6px;background:#efece6;transform:scale(.6);transition:background .4s var(--ease) calc(var(--k)*45ms),transform .5s var(--ease) calc(var(--k)*45ms)}
+.in .streak i{transform:scale(1)}
+.in .streak i.y{background:#1f8a4c}
+.in .streak i.p{background:repeating-linear-gradient(45deg,rgb(20 20 19/.12) 0 2px,transparent 2px 5px)}
+.legend{display:flex;gap:16px;margin-top:16px;font:400 12px/1 var(--mono);color:var(--ink-3)}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:3px}
+/* goals: progress moves only with finished tasks */
+.goal{margin-top:18px}
+.goal__bar{height:10px;border-radius:9px;background:#efece6;overflow:hidden}
+.goal__bar i{display:block;height:100%;width:var(--w);border-radius:9px;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;transition:transform 1.4s var(--ease-expo) .2s}
+.in .goal__bar i{transform:scaleX(1)}
+.goal__row{display:flex;justify-content:space-between;margin-top:8px;font:400 12px/1 var(--mono);color:var(--ink-3)}
+.linked{margin-top:18px;display:flex;flex-direction:column}
+.linked div{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.linked div:first-child{border-top:0}
+.linked b{width:18px;height:18px;border-radius:50%;border:1.6px solid rgb(20 20 19/.3);flex:none}
+.linked .ok b{background:var(--sage);border-color:var(--sage)}
+.linked .ok{color:var(--ink-3)}
+/* focus: the timer ring sweeps */
+.timer{display:grid;place-items:center;margin:14px 0 6px;position:relative}
+.timer svg{width:220px;height:220px;transform:rotate(-90deg)}
+.timer circle{fill:none;stroke-width:12}
+.timer .tr{stroke:#efece6}
+.timer .val{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:597;stroke-dashoffset:597;transition:stroke-dashoffset 2.6s var(--ease-expo) .2s}
+.in .timer .val{stroke-dashoffset:179}
+.timer__t{position:absolute;text-align:center}
+.timer__t b{display:block;font:300 46px/1 var(--display);letter-spacing:-.03em}
+.timer__t span{font:400 12px/1 var(--mono);color:var(--ink-3)}
+/* insights: columns grow */
+.ins{margin-top:22px}
+.ins .cols{height:170px}
+.ins .cols span{transform:scaleY(0);transition:transform 1s var(--ease-expo) calc(var(--k)*70ms)}
+.in .ins .cols span{transform:scaleY(1)}
+.ins__num{display:flex;align-items:baseline;gap:10px;margin-top:6px}
+.ins__num b{font:400 40px/1 var(--display);letter-spacing:-.03em}
+.ins__num span{font:400 12px/1 var(--mono);color:var(--sage)}
+
+/* ---------- numbers ---------- */
+.numbers{padding:6vh 0 16vh}
+.numbers__grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;border-top:1px solid var(--line);padding-top:36px}
+.num b{display:block;font:300 clamp(56px,7vw,104px)/1 var(--display);letter-spacing:-.05em}
+.num span{display:block;margin-top:10px;font-size:15px;color:var(--ink-2);max-width:16rem}
+
+/* ---------- templates: pick one, see its shape ---------- */
+.templates{padding:4vh 0 16vh}
+.templates__head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:6vh}
+.templates__head p{max-width:26rem;color:var(--ink-2);margin:0}
+.picker{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(24px,5vw,72px);align-items:center}
+.picker__list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.picker__list button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:44px 1fr auto;align-items:baseline;gap:12px;padding:18px 4px;border-bottom:1px solid var(--line);color:var(--ink-3);transition:color .3s var(--ease)}
+.picker__list .n{font:400 12px/1 var(--mono)}
+.picker__list .t{font:400 clamp(28px,3.4vw,46px)/1.05 var(--display);letter-spacing:-.03em;transition:transform .4s var(--ease)}
+.picker__list .m{font:400 12px/1 var(--mono);opacity:0;transition:opacity .3s}
+.picker__list button[aria-selected="true"]{color:var(--ink)}
+.picker__list button[aria-selected="true"] .t{transform:translateX(10px)}
+.picker__list button[aria-selected="true"] .m{opacity:1;color:var(--accent)}
+.picker__list button:hover{color:var(--ink-2)}
+.preview{position:relative;aspect-ratio:5/4;border-radius:26px;background:#fff;border:1px solid var(--line);box-shadow:0 30px 70px -40px rgb(20 20 19/.4);overflow:hidden}
+.pv{position:absolute;inset:0;padding:clamp(20px,3vw,36px);display:flex;flex-direction:column;opacity:0;visibility:hidden}
+.pv.on{opacity:1;visibility:visible}
+.pv h4{margin:0;font:500 15px/1.2 var(--text)}
+.pv .sub{font:400 12px/1.4 var(--mono);color:var(--ink-3);margin-top:4px}
+.pv .body{flex:1;display:grid;place-items:center;margin-top:18px}
+.smart{display:flex;gap:10px}
+.smart span{display:grid;place-items:center;width:clamp(48px,6vw,72px);aspect-ratio:1;border-radius:14px;font:400 clamp(26px,3vw,38px)/1 var(--display);background:#f1eee8;color:var(--ink-3)}
+.okr{width:100%;display:flex;flex-direction:column;gap:14px}
+.okr div{display:grid;grid-template-columns:1fr 90px;gap:12px;align-items:center;font-size:14px}
+.okr i{display:block;height:8px;border-radius:9px;background:#efece6;overflow:hidden}
+.okr i b{display:block;height:100%;width:var(--w);background:var(--accent);border-radius:9px;transform-origin:0 50%}
+.mandala{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:360px}
+.mandala span{aspect-ratio:1.7;border-radius:10px;background:#f1eee8;display:grid;place-items:center;text-align:center;font-size:13px;padding:6px}
+.mandala span.c{background:var(--ink);color:#fff;font-weight:500}
+.wheel svg{width:min(300px,100%);overflow:visible}
+.road{width:100%;position:relative;padding:10px 0}
+.road::before{content:"";position:absolute;left:8px;right:8px;top:50%;height:2px;background:#efece6}
+.road ol{list-style:none;margin:0;padding:0;display:flex;justify-content:space-between;position:relative}
+.road li{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:13px;text-align:center;width:20%}
+.road li b{width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--accent)}
+.road li.done b{background:var(--accent)}
+.road li small{font:400 11px/1 var(--mono);color:var(--ink-3)}
+
+/* ---------- privacy ---------- */
+.privacy{padding:4vh 0 18vh}
+.privacy__grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,96px);align-items:center}
+.privacy p.lead{font-size:19px;color:var(--ink-2);max-width:32rem}
+.faq{margin-top:28px;display:flex;flex-direction:column}
+.faq div{padding:16px 0;border-top:1px solid var(--line)}
+.faq b{display:block;font-weight:500;font-size:16px}
+.faq span{display:block;margin-top:4px;color:var(--ink-2);font-size:15px}
+.export{background:#fff;border-radius:22px;padding:26px;box-shadow:0 30px 70px -40px rgb(20 20 19/.4);border:1px solid var(--line)}
+.export h4{margin:0;font:500 16px/1.2 var(--text)}
+.export .sub{margin:6px 0 0;font:400 12px/1.5 var(--mono);color:var(--ink-3)}
+.export pre{margin:18px 0 0;padding:16px 18px;border-radius:14px;background:#141413;color:#e9e6df;font:400 12.5px/1.65 var(--mono);overflow:hidden;white-space:pre;min-height:182px}
+.export pre .k{color:#f39ac4}.export pre .s{color:#a8d8b5}
+.export .row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.export .row span{font-size:13px;font-weight:500;padding:10px 14px;border-radius:10px;border:1px solid var(--line)}
+.export .row span:first-child{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* ---------- close ---------- */
+.close{position:relative;padding:14vh 0 0;overflow:clip;background:var(--ink);color:#f4efe6;border-radius:36px 36px 0 0}
+.close h2{max-width:14ch}
+.close__ctas{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
+.close .btn--primary{background:#f4efe6;color:var(--ink)}
+.close .btn--ghost{color:#f4efe6;border:1px solid rgb(244 239 230/.25)}
+.close .btn--ghost:hover{background:rgb(244 239 230/.08)}
+.wordmark{display:flex;justify-content:center;margin-top:10vh;font:500 clamp(96px,24vw,380px)/.78 var(--display);letter-spacing:-.07em;color:#f4efe6;overflow:clip;padding-bottom:.06em}
+.wordmark span{display:inline-block}
+.wordmark span:nth-child(5){color:var(--accent)}
+.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:28px 0 34px;border-top:1px solid rgb(244 239 230/.12);font-size:13px;color:#a8a296}
+.foot nav{display:flex;gap:20px;flex-wrap:wrap}
+.foot a:hover{color:#f4efe6}
+
+/* reveal (only with JS, so nothing stays hidden if scripts fail) */
+.js [data-reveal]{opacity:0;transform:translateY(var(--y,28px));transition:opacity .8s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0s)}
+.js [data-reveal].is-in{opacity:1;transform:none}
+
+/* ---------- small screens ---------- */
+@media (max-width:899px){
+  .nav__links{display:none}
+  .stage{height:auto;padding:10vh 0}
+  .stage__sticky{position:relative;height:auto;display:block;perspective:none}
+  .stage__title{position:relative;top:0;margin-bottom:6vh}
+  .stage__steps{display:none}
+  .app{margin:0 auto;height:auto;width:calc(100% - 2*var(--gut))}
+  .app__body{grid-template-columns:1fr}
+  .side{display:none}
+  .main{grid-template-columns:1fr;padding:18px}
+  .fcard{grid-template-columns:1fr;height:auto;position:relative;top:0}
+  .numbers__grid{grid-template-columns:repeat(2,1fr)}
+  .privacy__grid{grid-template-columns:1fr}
+  .templates__head{flex-direction:column;align-items:start}
+  .picker{grid-template-columns:1fr}
+  .hero__foot .mono{display:none}
+  .hero__foot{justify-content:center}
+  .hero__video{object-position:80% 78%}
+  h1 .line{white-space:normal}
+}
+@media (max-width:560px){
+  .btn--sm .lbl{display:none}
+  .btn--sm{padding:0 6px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .js [data-reveal]{opacity:1;transform:none}
+  .hero__video{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#top">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="wrap nav__bar glass">
+    <a class="logo" href="#top" aria-label="LifeOS, back to top"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 5.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z"/></svg>LifeOS</a>
+    <nav class="nav__links" aria-label="Main">
+      <a href="#stage">The day</a><a href="#features">Features</a><a href="#templates">Studio</a><a href="#privacy">Privacy</a>
+    </nav>
+    <a class="btn btn--primary btn--sm" href="today/" aria-label="Open the planner"><span class="lbl">Open the planner</span><span class="btn__chip" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="hero-h">
+    <video class="hero__video" autoplay muted loop playsinline preload="auto" aria-hidden="true" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260517_070729_32a7eb4e-d6e2-4571-badc-91b4dab1ecbe.mp4"></video>
+    <div class="hero__inner">
+      <span class="badge glass"><b>Free</b>No account · your plan stays on this device</span>
+      <h1 id="hero-h" data-split>
+        <span class="line">Grow your days,</span>
+        <span class="line soft">one block at a time</span>
+      </h1>
+      <p class="hero__sub">Put tasks into time blocks, keep habits alive, tie the work to your goals and run focus sessions. One quiet planner that lives in your browser.</p>
+      <div class="hero__ctas">
+        <a class="btn btn--primary" href="today/" data-magnet>Start planning today<span class="btn__chip" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        <a class="btn btn--ghost glass" href="#stage">Watch a day unfold</a>
+      </div>
+    </div>
+    <div class="hero__foot">
+      <span class="mono">Tasks · Time blocks · Habits · Goals · Focus</span>
+      <span class="scroll-hint" aria-hidden="true"><i></i>Scroll</span>
+      <span class="mono">Stored locally</span>
+    </div>
+  </section>
+
+  <!-- SIGNATURE: scroll into the planner -->
+  <section class="stage" id="stage" aria-labelledby="stage-h">
+    <div class="stage__sticky">
+      <div class="stage__title" id="stageTitle">
+        <p class="eyebrow">One window for the whole day</p>
+        <h2 id="stage-h">Everything you planned,<br><span class="muted">right where you left it</span></h2>
+      </div>
+      <div class="app" id="app" role="img" aria-label="The LifeOS Today screen: a day timeline, progress rings for tasks and habits, today's priorities being ticked off, a focus chart and the afternoon schedule">
+        <div class="app__bar"><span class="dots"><i></i><i></i><i></i></span><span>LifeOS · Today</span></div>
+        <div class="app__body">
+          <div class="side" aria-hidden="true">
+            <span class="logo"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#d0106f" fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 5.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z"/></svg>LifeOS</span>
+            <span class="on"><i></i>Today</span><span><i></i>Plan</span><span><i></i>Habits</span><span><i></i>Goals</span><span><i></i>Studio</span><span><i></i>Focus</span><span><i></i>Insights</span>
+          </div>
+          <div class="main" aria-hidden="true">
+            <div class="main__head"><div><span class="eyebrow">Thursday</span><h3>14 May</h3></div><span class="chip-btn">Add task</span></div>
+            <div class="dayline" id="dayline" style="--now:.08">
+              <div class="dayline__track"></div><div class="dayline__fill"></div>
+              <span class="dayline__blk" style="left:13%;width:10%;background:#f3a9cb"></span>
+              <span class="dayline__blk" style="left:28%;width:7%;background:#f6d48a"></span>
+              <span class="dayline__blk" style="left:47%;width:6%;background:#a9d9b6"></span>
+              <span class="dayline__blk" style="left:66%;width:7%;background:#f3a9cb"></span>
+              <span class="dayline__head"></span>
+              <div class="dayline__ticks"><span>7:00</span><span>10:00</span><span>13:00</span><span>16:00</span><span>19:00</span><span>22:00</span></div>
+            </div>
+            <div class="card">
+              <h4>Today</h4>
+              <div class="rings">
+                <div class="ring"><svg viewBox="0 0 58 58"><circle class="tr" cx="29" cy="29" r="25"/><circle class="val" id="ringTasks" cx="29" cy="29" r="25"/></svg><span><b id="nTasks">0/5</b>tasks done</span></div>
+                <div class="ring"><svg viewBox="0 0 58 58"><circle class="tr" cx="29" cy="29" r="25"/><circle class="val" id="ringHabits" cx="29" cy="29" r="25"/></svg><span><b id="nHabits">0/3</b>habits</span></div>
+              </div>
+            </div>
+            <div class="card">
+              <h4>Focus minutes, this week</h4>
+              <div class="cols" id="appCols">
+                <span style="--h:46%"></span><span style="--h:70%"></span><span style="--h:38%"></span><span style="--h:88%"></span><span style="--h:56%"></span><span style="--h:30%"></span><span class="today" style="--h:76%"></span>
+              </div>
+              <div class="cols-x"><span>Fri</span><span>Sat</span><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span></div>
+            </div>
+            <div class="card">
+              <h4>Priorities</h4>
+              <div class="tasks" id="appTasks">
+                <div class="task"><span class="box"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></span><span>Write the About page</span><small>9:00</small></div>
+                <div class="task"><span class="box"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></span><span>Renew domain name</span><small class="pri">High</small></div>
+                <div class="task"><span class="box"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></span><span>Read 20 pages</span><small>Habit</small></div>
+                <div class="task"><span class="box"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></span><span>Long run, 8 km</span><small>16:00</small></div>
+                <div class="task"><span class="box"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></span><span>Weekly review</span><small>20:30</small></div>
+              </div>
+            </div>
+            <div class="card">
+              <h4>This afternoon</h4>
+              <div class="sched">
+                <div><time>13:00</time><p style="--c:#2f7d4f">Lunch walk</p></div>
+                <div><time>14:00</time><p style="--c:#d0106f">Sketch the home page</p></div>
+                <div><time>16:00</time><p style="--c:#c47f12">Long run, 8 km</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="stage__steps" aria-hidden="true"><span>Plan the day</span><span>Tick it off</span><span>See it move</span></div>
+    </div>
+  </section>
+
+  <!-- MANIFESTO -->
+  <section class="manifesto" aria-label="Why LifeOS">
+    <div class="wrap">
+      <p id="manifesto">Most planners want an account, a subscription and a little more of your attention every week. LifeOS asks for none of them. It keeps your days on this device, shows you what actually moved, and then gets out of the way.</p>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features" id="features" aria-labelledby="feat-h">
+    <div class="wrap">
+      <div class="features__head" data-reveal>
+        <p class="eyebrow">Four tools, one set of days</p>
+        <h2 id="feat-h">Built for the way<br><span class="muted">a day really goes</span></h2>
+      </div>
+
+      <article class="fcard" style="--i:0">
+        <div>
+          <span class="fcard__n">01 · Habits</span>
+          <h3>Streaks that count the days you meant</h3>
+          <p>Pick every day or only certain weekdays. A Saturday off never breaks a weekday habit, and paused days simply wait.</p>
+          <ul><li>Daily or chosen weekdays</li><li>Pause without losing the streak</li><li>History calendar you can backfill</li></ul>
+        </div>
+        <div class="fvis" data-in aria-hidden="true">
+          <h4>Strength training</h4><span class="sub">Mon · Wed · Fri, streak 9</span>
+          <div class="streak"></div>
+          <div class="legend"><span><i style="background:#1f8a4c"></i>Done</span><span><i style="background:#efece6"></i>Not due</span><span><i style="background:repeating-linear-gradient(45deg,rgb(20 20 19/.15) 0 2px,transparent 2px 5px)"></i>Paused</span></div>
+        </div>
+      </article>
+
+      <article class="fcard" style="--i:1">
+        <div>
+          <span class="fcard__n">02 · Goals</span>
+          <h3>Progress you can only earn by doing</h3>
+          <p>A goal moves when its linked tasks are finished. There is no slider to drag, so the bar always tells the truth.</p>
+          <ul><li>Goals, projects and tasks linked</li><li>Target dates on every goal</li><li>Five templates in the Goal Studio</li></ul>
+        </div>
+        <div class="fvis" data-in aria-hidden="true">
+          <h4>Run a half marathon</h4><span class="sub">Target · 1 March</span>
+          <div class="goal"><div class="goal__bar"><i style="--w:60%"></i></div><div class="goal__row"><span>3 of 5 tasks</span><span>60%</span></div></div>
+          <div class="linked">
+            <div class="ok"><b></b>Base miles, 3 runs a week</div>
+            <div class="ok"><b></b>Long run, 8 km</div>
+            <div class="ok"><b></b>Buy running shoes</div>
+            <div><b></b>Long run, 12 km</div>
+            <div><b></b>Race plan at 5:40 pace</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="fcard" style="--i:2">
+        <div>
+          <span class="fcard__n">03 · Focus</span>
+          <h3>A timer that survives a reload</h3>
+          <p>Sessions count from saved timestamps, so a closed tab or a sleeping laptop loses no minutes. An optional extension blocks the sites you list.</p>
+          <ul><li>Deep work, classic and sprint presets</li><li>Breaks that start on their own</li><li>Site blocking in Chrome and Edge</li></ul>
+        </div>
+        <div class="fvis" data-in aria-hidden="true">
+          <h4>Deep work</h4><span class="sub">Write the About page</span>
+          <div class="timer"><svg viewBox="0 0 220 220"><circle class="tr" cx="110" cy="110" r="95"/><circle class="val" cx="110" cy="110" r="95"/></svg><div class="timer__t"><b>34:58</b><span>of 50 minutes</span></div></div>
+        </div>
+      </article>
+
+      <article class="fcard" style="--i:3">
+        <div>
+          <span class="fcard__n">04 · Insights</span>
+          <h3>Honest trends, from your own records</h3>
+          <p>Focus minutes, finished tasks and habit rates over 7 or 30 days, each with the rule that counts it.</p>
+          <ul><li>7 and 30 day windows</li><li>Planned against done</li><li>Every number explained</li></ul>
+        </div>
+        <div class="fvis" data-in aria-hidden="true">
+          <h4>Tasks finished</h4><span class="sub">Last 14 days</span>
+          <div class="ins__num"><b>23</b><span>+6 vs the 14 days before</span></div>
+          <div class="ins"><div class="cols">
+            <span style="--h:34%;--k:0"></span><span style="--h:52%;--k:1"></span><span style="--h:18%;--k:2"></span><span style="--h:40%;--k:3"></span><span style="--h:70%;--k:4"></span><span style="--h:22%;--k:5"></span><span style="--h:44%;--k:6"></span><span style="--h:58%;--k:7"></span><span style="--h:36%;--k:8"></span><span style="--h:74%;--k:9"></span><span style="--h:54%;--k:10"></span><span style="--h:40%;--k:11"></span><span style="--h:62%;--k:12"></span><span class="today" style="--h:92%;--k:13"></span>
+          </div></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- NUMBERS -->
+  <section class="numbers" aria-label="LifeOS in numbers">
+    <div class="wrap numbers__grid">
+      <div class="num" data-reveal><b data-count="5">5</b><span>goal templates in the Studio</span></div>
+      <div class="num" data-reveal style="--d:.1s"><b data-count="8">8</b><span>life areas in the wheel of life</span></div>
+      <div class="num" data-reveal style="--d:.2s"><b data-count="30">30</b><span>days of trends in Insights</span></div>
+      <div class="num" data-reveal style="--d:.3s"><b data-count="0">0</b><span>accounts to create, ever</span></div>
+    </div>
+  </section>
+
+  <!-- TEMPLATES -->
+  <section class="templates" id="templates" aria-labelledby="tpl-h">
+    <div class="wrap templates__head" data-reveal>
+      <div><p class="eyebrow">Goal Studio</p><h2 id="tpl-h">Start from a frame<br><span class="muted">that already works</span></h2></div>
+      <p>Fill in a SMART goal, an OKR, a mandala, a wheel of life or a roadmap. LifeOS turns it into a real goal, its projects and dated tasks.</p>
+    </div>
+    <div class="wrap picker" data-reveal>
+      <ul class="picker__list" role="tablist" aria-label="Goal templates">
+        <li><button role="tab" id="tp-smart" aria-controls="pv-smart" aria-selected="true"><span class="n">01</span><span class="t">SMART goal</span><span class="m">1 goal</span></button></li>
+        <li><button role="tab" id="tp-okr" aria-controls="pv-okr" aria-selected="false" tabindex="-1"><span class="n">02</span><span class="t">OKR</span><span class="m">1 goal + tasks</span></button></li>
+        <li><button role="tab" id="tp-mandala" aria-controls="pv-mandala" aria-selected="false" tabindex="-1"><span class="n">03</span><span class="t">Mandala</span><span class="m">1 goal + 8 projects</span></button></li>
+        <li><button role="tab" id="tp-wheel" aria-controls="pv-wheel" aria-selected="false" tabindex="-1"><span class="n">04</span><span class="t">Wheel of life</span><span class="m">1 goal</span></button></li>
+        <li><button role="tab" id="tp-road" aria-controls="pv-road" aria-selected="false" tabindex="-1"><span class="n">05</span><span class="t">Roadmap</span><span class="m">1 goal + dated tasks</span></button></li>
+      </ul>
+      <div class="preview">
+        <div class="pv on" id="pv-smart" role="tabpanel" aria-labelledby="tp-smart"><h4>Run a half marathon</h4><span class="sub">Specific · Measurable · Achievable · Relevant · Time-bound</span><div class="body"><div class="smart"><span>S</span><span>M</span><span>A</span><span>R</span><span>T</span></div></div></div>
+        <div class="pv" id="pv-okr" role="tabpanel" aria-labelledby="tp-okr"><h4>Launch a personal site</h4><span class="sub">Objective with three key results</span><div class="body"><div class="okr"><div>Write 5 pages<i><b style="--w:80%"></b></i></div><div>Publish 3 posts<i><b style="--w:33%"></b></i></div><div>Get 10 readers<i><b style="--w:50%"></b></i></div></div></div></div>
+        <div class="pv" id="pv-mandala" role="tabpanel" aria-labelledby="tp-mandala"><h4>Run a half marathon</h4><span class="sub">One goal, eight areas around it</span><div class="body"><div class="mandala"><span>Base miles</span><span>Long runs</span><span>Strength</span><span>Sleep</span><span class="c">Half marathon</span><span>Race plan</span><span>Food</span><span>Kit</span><span>Rest days</span></div></div></div>
+        <div class="pv" id="pv-wheel" role="tabpanel" aria-labelledby="tp-wheel"><h4>Wheel of life</h4><span class="sub">Rate eight areas, grow the lowest</span><div class="body wheel"><svg viewBox="-120 -120 240 240" aria-hidden="true"><g fill="none" stroke="rgb(20 20 19/.08)"><circle r="25"/><circle r="50"/><circle r="75"/><circle r="100"/></g><polygon id="wheelPoly" fill="rgb(208 16 111/.12)" stroke="#d0106f" stroke-width="2" stroke-linejoin="round" points="0,-70 49,-49 80,0 42,42 0,90 -35,35 -60,0 -49,-49"/><g font-size="11" fill="#6f6a61" text-anchor="middle"><text y="-108">Health</text><text x="84" y="-80">Career</text><text x="112" y="4">Money</text><text x="84" y="88">People</text><text y="114">Growth</text><text x="-84" y="88">Fun</text><text x="-112" y="4">Home</text><text x="-84" y="-80">Mind</text></g></svg></div></div>
+        <div class="pv" id="pv-road" role="tabpanel" aria-labelledby="tp-road"><h4>Personal site</h4><span class="sub">Milestones become dated tasks</span><div class="body road"><ol><li class="done"><b></b>Outline<small>2 Mar</small></li><li class="done"><b></b>Design<small>9 Mar</small></li><li><b></b>Write<small>20 Mar</small></li><li><b></b>Review<small>27 Mar</small></li><li><b></b>Launch<small>3 Apr</small></li></ol></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRIVACY -->
+  <section class="privacy" id="privacy" aria-labelledby="priv-h">
+    <div class="wrap privacy__grid">
+      <div data-reveal>
+        <p class="eyebrow">Private by design</p>
+        <h2 id="priv-h">Your plan never<br><span class="muted">leaves this browser</span></h2>
+        <p class="lead">LifeOS saves to your browser's own storage on this device. There is no server that receives your tasks, and Settings exports everything as one file.</p>
+        <div class="faq">
+          <div><b>What if I clear my browser data?</b><span>Your plan is deleted with it, so export a backup first and import it later.</span></div>
+          <div><b>Can I use two devices?</b><span>Not yet. Move your plan with an export and an import; there is no sync.</span></div>
+        </div>
+      </div>
+      <div class="export" data-reveal style="--d:.15s;--y:48px" aria-hidden="true">
+        <h4>Your data</h4>
+        <p class="sub">9 tasks · 5 blocks · 3 habits · 2 goals · 6 focus sessions</p>
+        <pre id="json"></pre>
+        <div class="row"><span>Export everything (JSON)</span><span>Import</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="close" aria-labelledby="close-h">
+  <div class="wrap">
+    <p class="eyebrow" style="color:#a8a296">Free, no account, nothing to install</p>
+    <h2 id="close-h" data-reveal>Plan tomorrow tonight.<br><span style="color:#8f897e">Your first plan is one click away.</span></h2>
+    <div class="close__ctas" data-reveal style="--d:.1s">
+      <a class="btn btn--primary" href="today/" data-magnet>Start planning today<span class="btn__chip" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+      <a class="btn btn--ghost" href="https://github.com/khan-0910/Life-OS">Read the source on GitHub</a>
+    </div>
+    <div class="wordmark" id="wordmark" aria-hidden="true"><span>L</span><span>i</span><span>f</span><span>e</span><span>O</span><span>S</span></div>
+    <div class="foot">
+      <span>© 2026 LifeOS · A day planner that keeps your plan on your device</span>
+      <nav aria-label="Footer"><a href="today/">Today</a><a href="habits/">Habits</a><a href="insights/">Insights</a><a href="https://github.com/khan-0910/Life-OS/issues">Report a bug</a></nav>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
+<script>
+(() => {
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DESK = matchMedia('(min-width: 900px)').matches;
+  const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const hasGSAP = typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined';
+
+  // ---------- hero video: fade in when it can play, pause when off screen ----------
+  const video = $('.hero__video');
+  const ready = () => video.classList.add('is-ready');
+  if (video.readyState >= 2) ready(); else video.addEventListener('loadeddata', ready, { once: true });
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) video.play().catch(() => {}); else video.pause(); }).observe(video);
+
+  // ---------- small helpers ----------
+  const io = (els, cb, opts = { threshold: .15, rootMargin: '0px 0px -10% 0px' }) => {
+    const o = new IntersectionObserver((ents) => ents.forEach((e) => { if (e.isIntersecting) { cb(e.target); o.unobserve(e.target); } }), opts);
+    els.forEach((el) => o.observe(el));
+  };
+  io($$('[data-reveal]'), (el) => el.classList.add('is-in'));
+  io($$('[data-in]'), (el) => el.classList.add('in'), { threshold: .35 });
+
+  // habit streak grid (30 days: done on Mon, Wed and Fri; two paused days)
+  const streak = $('.streak');
+  for (let k = 0; k < 30; k++) {
+    const i = document.createElement('i');
+    i.style.setProperty('--k', k);
+    const dow = k % 7;
+    if (k === 15 || k === 16) i.className = 'p'; else if (dow === 0 || dow === 2 || dow === 4) i.className = 'y';
+    streak.appendChild(i);
+  }
+
+  // count-up numbers
+  io($$('[data-count]'), (el) => {
+    const to = +el.dataset.count; if (RM || to === 0) return;
+    const t0 = performance.now(), dur = 1400;
+    const step = (t) => { const p = Math.min(1, (t - t0) / dur); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
+    el.textContent = '0'; requestAnimationFrame(step);
+  }, { threshold: .6 });
+
+  // the exported JSON types itself once
+  const json = ['{', '  <span class="k">"version"</span>: 1,', '  <span class="k">"tasks"</span>: [', '    { <span class="k">"title"</span>: <span class="s">"Long run, 8 km"</span>, <span class="k">"done"</span>: true },', '    { <span class="k">"title"</span>: <span class="s">"Weekly review"</span> }', '  ],', '  <span class="k">"habits"</span>: [ <span class="s">"Read 20 pages"</span>, … ]', '}'];
+  io([$('#json')], (el) => {
+    if (RM) { el.innerHTML = json.join('\n'); return; }
+    let n = 0; const tick = () => { el.innerHTML = json.slice(0, ++n).join('\n'); if (n < json.length) setTimeout(tick, 140); }; tick();
+  }, { threshold: .5 });
+
+  // manifesto words (the accent words carry the point)
+  const man = $('#manifesto');
+  const accent = new Set(['none', 'device,', 'moved,']);
+  man.innerHTML = man.textContent.trim().split(/\s+/).map((w) => `<span class="w${accent.has(w) ? ' hl' : ''}">${w}</span>`).join(' ');
+
+  // magnetic primary buttons (desktop pointer only)
+  if (FINE && !RM) $$('[data-magnet]').forEach((b) => {
+    b.addEventListener('pointermove', (e) => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .25}px, ${(e.clientY - r.top - r.height / 2) * .35}px)`; });
+    b.addEventListener('pointerleave', () => { b.style.transform = ''; });
+  });
+
+  // the nav tucks away on the way down and returns on the way up
+  const nav = $('#nav'); let lastY = 0;
+  const onScroll = (y) => { const d = y - lastY; if (Math.abs(d) < 4) return; nav.classList.toggle('is-hidden', d > 0 && y > 400); lastY = y; };
+
+  // the app window's live state, from 0 (morning) to 1 (afternoon)
+  const tasks = $$('#appTasks .task'), steps = $$('.stage__steps span');
+  const setInside = (p) => {
+    const done = Math.min(3, Math.floor(p * 4.2));
+    tasks.forEach((t, i) => t.classList.toggle('done', i < done));
+    $('#nTasks').textContent = `${done}/5`;
+    $('#ringTasks').style.setProperty('--p', done / 5);
+    const h = Math.min(2, Math.floor(p * 3));
+    $('#nHabits').textContent = `${h}/3`;
+    $('#ringHabits').style.setProperty('--p', h / 3);
+    $('#dayline').style.setProperty('--now', (.08 + p * .34).toFixed(3));
+    $$('#appCols span').forEach((s, i) => s.style.setProperty('--g', Math.max(0, Math.min(1, p * 2.2 - i * .12)).toFixed(3)));
+    const s = p < .02 ? 0 : p < .45 ? 1 : 2;
+    steps.forEach((el, i) => el.classList.toggle('is-on', i === s));
+  };
+
+  // without GSAP or under reduced motion: every finished state, nothing moving
+  if (!hasGSAP || RM) {
+    man.querySelectorAll('.w').forEach((w) => (w.style.opacity = 1));
+    setInside(1);
+    addEventListener('scroll', () => onScroll(scrollY), { passive: true });
+    return;
+  }
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  // ---------- Lenis smooth scroll, on GSAP's ticker so ScrollTrigger stays in sync ----------
+  const lenis = new Lenis({ lerp: .12, smoothWheel: true });
+  lenis.on('scroll', (e) => { ScrollTrigger.update(); onScroll(e.scroll); });
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+  $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => { const id = a.getAttribute('href'); if (id.length > 1 && $(id)) { e.preventDefault(); lenis.scrollTo(id, { duration: 1.4 }); } }));
+
+  // ---------- hero entrance: the headline's words blur up, then the rest ----------
+  const h1 = $('[data-split]');
+  $$('.line', h1).forEach((line) => { line.innerHTML = line.textContent.trim().split(' ').map((w) => `<span class="word">${w}</span>`).join(' '); });
+  const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+  tl.from('.nav__bar', { y: -40, opacity: 0, duration: 1 }, .1)
+    .from('.badge', { y: 20, opacity: 0, filter: 'blur(8px)', duration: .9 }, .25)
+    .from('.word', { yPercent: 60, opacity: 0, filter: 'blur(14px)', duration: 1.2, stagger: .08 }, .35)
+    .from('.hero__sub', { y: 24, opacity: 0, filter: 'blur(8px)', duration: 1 }, .85)
+    .from('.hero__ctas > *', { y: 20, opacity: 0, duration: .9, stagger: .1 }, 1)
+    .from('.hero__foot', { opacity: 0, duration: 1 }, 1.25);
+  // the hero copy drifts up and fades as the stage arrives
+  gsap.to('.hero__inner', { yPercent: -18, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom 30%', scrub: true } });
+
+  // ---------- the signature: the camera pushes into the planner ----------
+  setInside(0);
+  if (DESK) {
+    gsap.set('#app', { rotateX: 26, scale: .62, y: '16vh', borderRadius: 36 });
+    const st = gsap.timeline({ scrollTrigger: { trigger: '#stage', start: 'top top', end: 'bottom bottom', scrub: .8 } });
+    st.to('#stageTitle', { y: -80, opacity: 0, ease: 'power2.in', duration: .25 }, .12)
+      .to('#app', { rotateX: 0, scale: 1, y: '3vh', borderRadius: 22, ease: 'power2.inOut', duration: .45 }, 0)
+      .to({ p: 0 }, { p: 1, duration: .55, ease: 'none', onUpdate() { setInside(this.targets()[0].p); } }, .45);
+  } else {
+    io([$('#app')], () => gsap.to({ p: 0 }, { p: 1, duration: 3, ease: 'power2.out', onUpdate() { setInside(this.targets()[0].p); } }), { threshold: .4 });
+  }
+
+  // ---------- manifesto: words light up at reading pace ----------
+  gsap.to('#manifesto .w', { opacity: 1, stagger: .08, ease: 'none', scrollTrigger: { trigger: '.manifesto', start: 'top 70%', end: 'bottom 75%', scrub: true } });
+
+  // ---------- feature cards stack; the ones behind recede ----------
+  if (DESK) {
+    const cards = $$('.fcard');
+    cards.forEach((card, i) => {
+      if (i === cards.length - 1) return;
+      gsap.to(card, { scale: .92 + i * .015, ease: 'none', scrollTrigger: { trigger: cards[i + 1], start: 'top 85%', end: 'top 20%', scrub: true } });
+    });
+  }
+
+  // ---------- template picker: each choice draws its own shape ----------
+  const tabs = $$('.picker__list button');
+  const play = (id) => {
+    const pv = $('#' + id);
+    const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+    tl.fromTo(pv, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .5 });
+    if (id === 'pv-smart') tl.fromTo(pv.querySelectorAll('.smart span'), { y: 24, opacity: 0, backgroundColor: '#f1eee8', color: '#6f6a61' }, { y: 0, opacity: 1, backgroundColor: (i) => ['#f6c8dc', '#f3e1a8', '#cfe5d3', '#f4d9c6', '#e2ebc4'][i], color: '#141413', duration: .7, stagger: .09 }, .1);
+    if (id === 'pv-okr') tl.fromTo(pv.querySelectorAll('.okr b'), { scaleX: 0 }, { scaleX: 1, duration: 1.1, stagger: .12 }, .15);
+    if (id === 'pv-mandala') tl.fromTo(pv.querySelectorAll('.mandala span'), { scale: .8, opacity: 0 }, { scale: 1, opacity: 1, duration: .6, stagger: { each: .05, from: 'center' } }, .1);
+    if (id === 'pv-wheel') tl.fromTo('#wheelPoly', { scale: 0, transformOrigin: '0 0' }, { scale: 1, duration: 1, ease: 'back.out(1.2)' }, .1);
+    if (id === 'pv-road') tl.fromTo(pv.querySelectorAll('.road li'), { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .6, stagger: .1 }, .1);
+  };
+  const select = (btn) => {
+    if (btn.getAttribute('aria-selected') === 'true') return;
+    tabs.forEach((b) => { const on = b === btn; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $('#' + b.getAttribute('aria-controls')).classList.toggle('on', on); });
+    play(btn.getAttribute('aria-controls'));
+  };
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => select(b));
+    if (FINE) b.addEventListener('pointerenter', () => select(b));
+    b.addEventListener('keydown', (e) => { const d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0; if (d) { e.preventDefault(); const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); select(n); } });
+  });
+  ScrollTrigger.create({ trigger: '.picker', start: 'top 70%', once: true, onEnter: () => play('pv-smart') });
+
+  // ---------- closing wordmark rises letter by letter ----------
+  gsap.from('#wordmark span', { yPercent: 110, rotate: 6, duration: 1.4, ease: 'expo.out', stagger: .07, scrollTrigger: { trigger: '#wordmark', start: 'top 92%' } });
+
+  addEventListener('load', () => ScrollTrigger.refresh());
+})();
+</script>
+</body>
+</html>

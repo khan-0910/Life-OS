@@ -25,12 +25,11 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "quiet";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary:
-    "bg-ink text-canvas font-semibold border-2 border-ink shadow-[3px_3px_0_0_var(--color-tomato)] hover:-translate-x-px hover:-translate-y-px hover:shadow-[5px_5px_0_0_var(--color-tomato)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0_0_var(--color-tomato)]",
-  secondary: "bg-panel text-ink border-2 border-ink shadow-[3px_3px_0_0_#1d1a16] hover:-translate-x-px hover:-translate-y-px hover:bg-sticky-yellow hover:shadow-[5px_5px_0_0_#1d1a16]",
+  primary: "bg-accent text-accent-ink font-medium hover:bg-hot",
+  secondary: "bg-panel text-ink font-medium border border-line-strong hover:bg-hover",
   ghost: "text-ink-2 hover:text-ink hover:bg-hover",
   quiet: "text-ink-3 hover:text-ink",
-  danger: "bg-rose/15 text-rose border border-rose/30 hover:bg-rose/25",
+  danger: "bg-rose/10 text-rose font-medium border border-rose/25 hover:bg-rose/15",
 };
 const sizes: Record<Size, string> = {
   sm: "h-8 px-2.5 text-[13px] gap-1.5 rounded-lg",
@@ -53,7 +52,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       type={type}
       className={cx(
         // Press feedback is a tiny transform: no layout shift, same on touch, mouse and keyboard (:active).
-        "inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-[color,background-color,border-color,opacity,transform,box-shadow] duration-150 ease-[var(--ease-soft)] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45",
+        "inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-[color,background-color,border-color,opacity,transform] duration-150 ease-[var(--ease-soft)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45",
         variants[variant],
         sizes[size],
         className,
@@ -93,9 +92,9 @@ export function Card({
   as: As = "section",
   lift,
   ...rest
-}: { className?: string; children: ReactNode; as?: "section" | "div" | "article"; /** Hover/focus lift with a light sheen. */ lift?: boolean } & Record<string, unknown>) {
+}: { className?: string; children: ReactNode; as?: "section" | "div" | "article"; /** A card that leads somewhere: 2px up on hover or focus. */ lift?: boolean } & Record<string, unknown>) {
   return (
-    <As className={cx("rounded-3xl border-2 border-ink bg-panel p-5 shadow-[3px_3px_0_0_#1d1a16]", lift && "lift", className)} {...rest}>
+    <As className={cx("rounded-2xl border border-line bg-panel p-5", lift && "lift", className)} {...rest}>
       {children}
     </As>
   );
@@ -119,14 +118,8 @@ export function PageHeader({ title, subtitle, actions }: { title: ReactNode; sub
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="font-[family-name:var(--font-display)] text-[32px] leading-tight font-black tracking-[-0.03em] text-ink sm:text-[42px]">
-          {typeof title === "string" ? <KineticTitle text={title} /> : title}
-        </h1>
-        {subtitle ? (
-          <motion.p className="mt-1 text-sm text-ink-3" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18, duration: 0.4 }}>
-            {subtitle}
-          </motion.p>
-        ) : null}
+        <h1 className="font-[family-name:var(--font-display)] text-[28px] leading-tight font-medium tracking-[-0.02em] text-ink sm:text-[34px]">{title}</h1>
+        {subtitle ? <p className="mt-1 text-[14px] text-ink-3">{subtitle}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </header>
@@ -149,51 +142,15 @@ export function Badge({ children, tone = "neutral", className }: { children: Rea
   );
 }
 
-/** Page titles rise in letter by letter, hop on hover, and get a hand-drawn underline (screen readers get the plain text). */
-function KineticTitle({ text }: { text: string }) {
-  return (
-    <span className="relative inline-block pb-1">
-      <span className="sr-only">{text}</span>
-      {Array.from(text).map((ch, i) => (
-        <motion.span
-          key={i}
-          aria-hidden
-          className="inline-block whitespace-pre"
-          initial={{ opacity: 0, y: "0.5em", rotate: 8 }}
-          animate={{ opacity: 1, y: 0, rotate: 0 }}
-          whileHover={{ y: "-0.14em", rotate: i % 2 ? 6 : -6, color: "#b8320f" }}
-          transition={{ type: "spring", stiffness: 380, damping: 22, delay: i * 0.03 }}
-        >
-          {ch}
-        </motion.span>
-      ))}
-      <svg aria-hidden viewBox="0 0 300 20" preserveAspectRatio="none" className="pointer-events-none absolute -bottom-1 left-0 h-[0.22em] w-full overflow-visible">
-        <motion.path
-          d="M4 12 C 70 2, 130 20, 190 9 S 270 5, 296 12"
-          fill="none"
-          stroke="#ff5a36"
-          strokeWidth="5"
-          strokeLinecap="round"
-          initial={{ pathLength: 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ duration: 0.8, delay: 0.25 + text.length * 0.03, ease: [0.22, 1, 0.36, 1] }}
-        />
-      </svg>
-    </span>
-  );
-}
-
 export function EmptyState({ icon, title, children, action }: { icon?: ReactNode; title: string; children?: ReactNode; action?: ReactNode }) {
   return (
     <motion.div
-      className="flex flex-col items-center rounded-2xl border-2 border-dashed border-ink/40 bg-panel px-6 py-8 text-center"
-      initial={{ opacity: 0, scale: 0.97 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ type: "spring", stiffness: 260, damping: 22 }}
+      className="flex flex-col items-center rounded-2xl border border-dashed border-line-strong bg-panel px-6 py-8 text-center"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
     >
-      {icon ? (
-        <div className="float-y mb-3 grid size-11 place-items-center rounded-2xl border-2 border-ink bg-sticky-yellow text-ink">{icon}</div>
-      ) : null}
+      {icon ? <div className="mb-3 grid size-10 place-items-center rounded-xl bg-raised text-ink-2">{icon}</div> : null}
       <p className="text-sm font-medium text-ink">{title}</p>
       {children ? <div className="mt-1 max-w-sm text-[13px] text-ink-3">{children}</div> : null}
       {action ? <div className="mt-4">{action}</div> : null}
@@ -202,7 +159,7 @@ export function EmptyState({ icon, title, children, action }: { icon?: ReactNode
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden className={cx("dayline-shimmer rounded-2xl opacity-[0.18]", className)} />;
+  return <div aria-hidden className={cx("rounded-2xl bg-raised", className)} />;
 }
 
 export function Kbd({ children }: { children: ReactNode }) {
@@ -232,14 +189,14 @@ export function ProgressRing({
   timing?: "settle" | "linear";
   /** Show the Dayline head at the leading edge. */
   head?: boolean;
-  /** Paint the arc with a pastel gradient instead of a flat color. */
+  /** Paint the arc with a tone shift inside one hue (never one hue to another). */
   gradient?: [string, string];
 }) {
   const gid = useId();
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const v = value === null ? 0 : Math.min(1, Math.max(0, value));
-  const transition = timing === "linear" ? "1000ms linear" : "800ms var(--ease-spring)";
+  const transition = timing === "linear" ? "1000ms linear" : "700ms var(--ease-soft)";
   return (
     <div className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={label} className="-rotate-90 overflow-visible">
@@ -251,7 +208,7 @@ export function ProgressRing({
             </linearGradient>
           </defs>
         ) : null}
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgb(29 26 22 / 0.07)" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgb(20 20 19 / 0.08)" strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -314,10 +271,7 @@ export function ProgressBar({ value, color = "bg-sage", label }: { value: number
   const v = value === null ? 0 : Math.min(1, Math.max(0, value));
   return (
     <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(v * 100)} className="h-2 overflow-hidden rounded-full bg-ink/[0.06]">
-      <div className={cx("relative h-full overflow-hidden rounded-full transition-[width] duration-700 ease-[var(--ease-spring)]", color)} style={{ width: `${v * 100}%` }}>
-        {/* A light glint sweeps across the filled part. */}
-        <span aria-hidden className="glint absolute inset-y-0 w-1/3 bg-linear-90 from-transparent via-white/60 to-transparent" />
-      </div>
+      <div className={cx("h-full rounded-full transition-[width] duration-700 ease-[var(--ease-soft)]", color)} style={{ width: `${v * 100}%` }} />
     </div>
   );
 }
@@ -339,12 +293,9 @@ export function CheckButton({
   size?: number;
 }) {
   const reduce = useReducedMotion();
-  const colors = { sage: "var(--color-sage)", amber: "var(--color-amber)", violet: "var(--color-violet)", sky: "var(--color-sky)" };
-  const petals = { sage: "#6fd0a2", amber: "#f2b75a", violet: "#5cc0a5", sky: "#ff8fa3" };
+  // The habit identity colours (components/views/habits.tsx), so a habit's check matches its swatch.
+  const colors = { sage: "#008a17", amber: "#f2a600", violet: "#00b894", sky: "#ec4647" };
   const color = colors[tone];
-  // Count transitions to checked (during render, not on mount) to key a one-shot bloom.
-  const [bloom, setBloom] = useState({ checked, n: 0 });
-  if (bloom.checked !== checked) setBloom({ checked, n: checked ? bloom.n + 1 : bloom.n });
   return (
     <motion.button
       type="button"
@@ -352,13 +303,9 @@ export function CheckButton({
       aria-checked={checked}
       aria-label={label}
       onClick={onToggle}
-      whileTap={reduce ? undefined : { scale: 0.86 }}
-      // A small pop only when becoming checked; unchecking just eases back. Never on first paint.
-      initial={false}
-      animate={reduce ? undefined : checked ? { scale: [1, 1.18, 1] } : { scale: 1 }}
-      transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+      whileTap={reduce ? undefined : { scale: 0.92 }}
       className="relative inline-flex shrink-0 items-center justify-center rounded-full border transition-colors duration-200"
-      style={{ width: size, height: size, borderColor: checked ? color : "rgb(29 26 22 / 0.32)", background: checked ? color : "transparent" }}
+      style={{ width: size, height: size, borderColor: checked ? color : "rgb(20 20 19 / 0.3)", background: checked ? color : "transparent" }}
     >
       <svg viewBox="0 0 16 16" width={size * 0.62} height={size * 0.62} aria-hidden>
         <motion.path
@@ -373,31 +320,6 @@ export function CheckButton({
           transition={{ duration: reduce ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
         />
       </svg>
-      {/* Bloom: a ring and six petals burst once each time it becomes checked. */}
-      {!reduce && bloom.n > 0 ? (
-        <span key={bloom.n} aria-hidden className="pointer-events-none absolute inset-0">
-          <motion.span
-            className="absolute inset-0 rounded-full border-2"
-            style={{ borderColor: petals[tone] }}
-            initial={{ scale: 1, opacity: 0.9 }}
-            animate={{ scale: 2.4, opacity: 0 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          />
-          {Array.from({ length: 6 }, (_, i) => {
-            const a = (i / 6) * Math.PI * 2;
-            return (
-              <motion.span
-                key={i}
-                className="absolute top-1/2 left-1/2 size-1.5 rounded-full"
-                style={{ background: petals[tone], marginLeft: -3, marginTop: -3 }}
-                initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
-                animate={{ x: Math.cos(a) * size * 1.1, y: Math.sin(a) * size * 1.1, opacity: 0, scale: 0.4 }}
-                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-              />
-            );
-          })}
-        </span>
-      ) : null}
     </motion.button>
   );
 }
@@ -458,7 +380,7 @@ export function Dialog({
         if (e.target === ref.current) dismiss();
       }}
       className={cx(
-        "m-auto max-h-[min(88dvh,820px)] w-[calc(100vw-24px)] overflow-hidden rounded-2xl border-2 border-ink bg-panel p-0 text-ink shadow-[8px_8px_0_0_#1d1a16] backdrop:bg-[#1d1a16]/30",
+        "m-auto max-h-[min(88dvh,820px)] w-[calc(100vw-24px)] overflow-hidden rounded-2xl border border-line bg-panel p-0 text-ink shadow-[var(--shadow-lift)]",
         wide ? "max-w-2xl" : "max-w-lg",
       )}
     >
@@ -466,7 +388,7 @@ export function Dialog({
         <div className="flex max-h-[min(88dvh,820px)] flex-col">
           <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
             <div>
-              <h2 id={titleId} className="font-[family-name:var(--font-display)] text-[20px] font-black tracking-[-0.02em]">
+              <h2 id={titleId} className="font-[family-name:var(--font-display)] text-[19px] font-medium tracking-[-0.01em]">
                 {title}
               </h2>
               {description ? <div className="mt-0.5 text-[13px] text-ink-3">{description}</div> : null}
@@ -486,7 +408,7 @@ export function Dialog({
 // ---------- Form fields ----------
 
 const control =
-  "w-full rounded-lg border-2 border-ink/25 bg-panel px-3 text-sm text-ink placeholder:text-ink-3 transition-colors hover:border-ink/25 focus:border-sage/60 focus:outline-none focus-visible:outline-2 focus-visible:outline-sage/70 aria-[invalid=true]:border-rose/60";
+  "w-full rounded-lg border border-line-strong bg-panel px-3 text-sm text-ink placeholder:text-ink-3 transition-colors hover:border-ink/25 focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-accent/40 aria-[invalid=true]:border-rose/60";
 
 export function Field({ label, error, hint, children, className }: { label: string; error?: string; hint?: ReactNode; children: (id: string, describedBy?: string) => ReactNode; className?: string }) {
   const id = useId();
@@ -541,7 +463,7 @@ export function Segmented<T extends string>({
 }) {
   const pillId = useId();
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex w-fit rounded-xl border-2 border-ink bg-panel p-0.5">
+    <div role="radiogroup" aria-label={label} className="inline-flex w-fit rounded-lg bg-raised p-0.5">
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -562,13 +484,13 @@ export function Segmented<T extends string>({
             }}
             tabIndex={active ? 0 : -1}
             className={cx(
-              "relative rounded-lg font-medium transition-colors",
+              "relative rounded-md font-medium transition-colors",
               size === "sm" ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-[13px]",
               active ? "text-ink" : "text-ink-3 hover:text-ink",
             )}
           >
-            {/* The selection pill travels to the chosen option. */}
-            {active ? <motion.span layoutId={pillId} className="absolute inset-0 rounded-lg border-2 border-ink bg-sticky-yellow shadow-[2px_2px_0_0_#1d1a16]" transition={{ type: "spring", stiffness: 420, damping: 32 }} /> : null}
+            {/* The selection glides to the chosen option. */}
+            {active ? <motion.span layoutId={pillId} className="absolute inset-0 rounded-md border border-line bg-panel shadow-[0_1px_2px_rgb(20_20_19/0.06)]" transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }} /> : null}
             <span className="relative">{o.label}</span>
           </button>
         );
@@ -593,13 +515,13 @@ export function Switch({ checked, onChange, label, description }: { checked: boo
         role="switch"
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={cx("relative mt-0.5 h-6 w-11 shrink-0 rounded-full border transition-colors duration-300", checked ? "border-ink bg-sticky-green" : "border-ink/40 bg-ink/10")}
+        className={cx("relative mt-0.5 h-6 w-11 shrink-0 rounded-full border transition-colors duration-300", checked ? "border-accent bg-accent" : "border-line-strong bg-ink/10")}
       >
         <motion.span
-          className="absolute top-[3px] left-0 size-4 rounded-full bg-white shadow-[0_2px_6px_rgb(29_26_22/0.3)]"
+          className="absolute top-[3px] left-0 size-4 rounded-full bg-white shadow-[0_1px_3px_rgb(20_20_19/0.25)]"
           initial={false}
-          animate={{ x: checked ? 23 : 3, scaleX: [1, 1.25, 1] }}
-          transition={{ x: { type: "spring", stiffness: 520, damping: 28 }, scaleX: { duration: 0.3, times: [0, 0.4, 1] } }}
+          animate={{ x: checked ? 23 : 3 }}
+          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
         />
       </button>
     </div>

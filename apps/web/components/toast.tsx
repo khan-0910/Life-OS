@@ -39,7 +39,7 @@ function ToastItem({ t }: { t: Toast }) {
       animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
       exit={{ opacity: 0, y: 10, scale: 0.95, transition: { duration: 0.16 } }}
       transition={{ type: "spring", stiffness: 420, damping: 26 }}
-      className={`pointer-events-auto flex items-center gap-3 rounded-2xl border-2 px-4 py-2.5 text-sm font-medium shadow-[4px_4px_0_0_#1d1a16] ${
+      className={`pointer-events-auto flex items-center gap-3 rounded-2xl border-2 px-4 py-2.5 text-sm font-medium ${
         t.tone === "error" ? "border-ink bg-blush text-rose" : "border-ink bg-sticky-yellow text-ink"
       }`}
     >
@@ -47,7 +47,7 @@ function ToastItem({ t }: { t: Toast }) {
       {t.action ? (
         <button
           type="button"
-          className="rounded-md px-2 py-0.5 font-bold text-ink underline decoration-2 underline-offset-2 hover:bg-ink/10"
+          className="rounded-md px-2 py-0.5 font-medium text-ink underline decoration-2 underline-offset-2 hover:bg-ink/10"
           onClick={() => {
             t.action?.run();
             dismiss(t.id);

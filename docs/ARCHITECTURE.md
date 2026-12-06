@@ -5,7 +5,7 @@
 npm workspaces, each buildable on its own.
 
 - **`packages/domain`** — pure TypeScript: entity types, input validation, time-zone math, task filters, block layout, habit streaks, progress, the focus state machine, insights, domain normalization, and the extension/companion message contracts. No DOM, React or Node APIs, so the web app, extension and companion UI share one set of rules.
-- **`apps/web`** — Next.js 16 App Router. `/` is the landing page (`components/landing/*`, no app shell). Planner routes live in the `(app)` route group, whose layout renders the shell; URLs are unchanged. The root layout holds only the FX layer. Pages are thin server components that render client views (`components/views/*`). Tailwind 4 tokens in `app/globals.css`; Motion for transitions (with `MotionConfig reducedMotion="user"`).
+- **`apps/web`** — Next.js 16 App Router. `/` is the landing page: a static `public/index.html` (inline CSS and JS; an export copies it to the site root; the dev server rewrites `/` to it). Planner routes live in the `(app)` route group, whose layout renders the shell; URLs are unchanged. The root layout holds only the FX layer. Pages are thin server components that render client views (`components/views/*`). Tailwind 4 tokens in `app/globals.css`; Motion for transitions (with `MotionConfig reducedMotion="user"`).
 - **`apps/extension`** — MV3 service worker + popup, bundled with esbuild. Logic in a chrome-free `Controller` for testing.
 - **`apps/desktop`** — Tauri 2: Rust core with narrow typed commands; React UI for settings and the reminder overlay.
 - **`supabase`** — SQL migrations and PGlite-based RLS tests.
@@ -41,7 +41,7 @@ Companion links are sent from user actions on the Focus page (browsers require a
 - **Calendar dates vs instants** are separate types everywhere (see `TIME_AND_STREAKS.md`).
 - **Progress is derived**, never typed in.
 - **No natural-language parsing** in quick capture: a plain, fast form with explicit day and priority controls.
-- **No third-party requests at runtime**: fonts (Fraunces, Bricolage Grotesque, Caveat) are self-hosted by `next/font` at build time; no analytics, no CDNs.
+- **Runtime requests**: the planner self-hosts its fonts (Funnel Display, Funnel Sans, DM Mono) with `next/font` at build time and makes no third-party requests. The landing page loads its fonts from Google Fonts, GSAP and Lenis from jsDelivr, and its hero video from the MotionSites CDN. No analytics.
 - **Fail-open integrations**: every block window has an end time enforced on the device.
 
 ## Database (Supabase)

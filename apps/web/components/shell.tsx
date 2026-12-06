@@ -3,16 +3,14 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MotionConfig, motion } from "motion/react";
+import { MotionConfig } from "motion/react";
 import { CalendarDays, ChartColumn, HardDrive, Plus, Repeat, LayoutTemplate, Settings, Sun, Target, Timer, TriangleAlert, WifiOff } from "lucide-react";
 import { blockingDesired, blockingUntil, remainingMs } from "@lifeos/domain";
 import { reconcileFocus } from "@/lib/actions";
-import { spring } from "@/lib/motion";
 import { formatCountdown, formatDateLong } from "@/lib/format";
 import { isTyping, useNow, useOnline, useToday } from "@/lib/hooks";
 import { describeExtError, extensionConnection, sendToExtension } from "@/lib/integrations";
 import { hydrate, resetLoadError, useStore } from "@/lib/store";
-import { AmbientField, type AmbientMood } from "./ambient";
 import { QuickCapture } from "./tasks";
 import { Toaster } from "./toast";
 import { Button, Kbd, Skeleton, cx } from "./ui";
@@ -142,31 +140,30 @@ function StatusPills() {
     <div className="flex items-center gap-2">
       {!online ? (
         <span className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line px-2.5 text-xs text-ink-2" role="status">
-          <WifiOff size={13} aria-hidden /> Offline — local data still works
+          <WifiOff size={14} strokeWidth={1.75} aria-hidden /> Offline, your local plan still works
         </span>
       ) : null}
     </div>
   );
 }
 
+/** The landing page's ring mark: the product's one logo. */
+function Mark({ size = 20 }: { size?: number }) {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" width={size} height={size} className="shrink-0 text-accent">
+      <path fill="currentColor" fillRule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 5.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z" />
+    </svg>
+  );
+}
+
 function Sidebar({ pathname }: { pathname: string }) {
   return (
-    <motion.nav
-      aria-label="Main"
-      className="recede glass sticky top-0 hidden h-dvh w-[232px] shrink-0 flex-col border-r-2 border-ink px-3 py-5 lg:flex"
-      initial={{ x: -24, opacity: 0 }}
-      animate={{ x: 0, opacity: 1 }}
-      transition={{ type: "spring", stiffness: 200, damping: 26 }}
-    >
-      <Link href="/" className="group mb-7 flex items-center gap-2.5 px-2.5" title="LifeOS home">
-        <span aria-hidden className="grid size-8 place-items-center rounded-xl border-2 border-ink bg-sticky-yellow text-ink transition-transform duration-500 ease-[var(--ease-spring)] group-hover:rotate-[20deg]">
-          <svg viewBox="0 0 20 20" width="15" height="15">
-            <circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" strokeWidth="2.2" />
-            <path d="M10 3a7 7 0 0 1 7 7h-7z" fill="currentColor" />
-          </svg>
-        </span>
-        <span className="font-[family-name:var(--font-display)] text-[16px] font-semibold tracking-tight">LifeOS</span>
-      </Link>
+    <nav aria-label="Main" className="recede glass sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col border-r border-line px-3 py-5 lg:flex">
+      {/* A plain link: the landing page is a static page outside the app router (public/index.html). */}
+      <a href={`${process.env.NEXT_PUBLIC_BASE_PATH}/`} className="mb-6 flex h-9 items-center gap-2.5 rounded-lg px-2.5 transition-colors hover:bg-hover" title="LifeOS home">
+        <Mark />
+        <span className="font-[family-name:var(--font-display)] text-[18px] font-medium tracking-[-0.01em]">LifeOS</span>
+      </a>
       <ul className="flex flex-col gap-0.5">
         {NAV.map(({ href, label, icon: Icon }) => {
           const active = pathname.startsWith(href);
@@ -175,49 +172,44 @@ function Sidebar({ pathname }: { pathname: string }) {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={cx("group relative flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors", active ? "text-ink" : "text-ink-3 hover:text-ink")}
+                className={cx(
+                  "flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[14px] transition-colors",
+                  active ? "bg-raised font-medium text-ink" : "text-ink-2 hover:bg-hover hover:text-ink",
+                )}
               >
-                {/* The selected pill travels between items. */}
-                {active ? <motion.span layoutId="nav-active" className="absolute inset-0 rounded-xl border-2 border-ink bg-sticky-yellow shadow-[3px_3px_0_0_#1d1a16]" transition={spring.settle} /> : null}
-                <motion.span
-                  className="relative"
-                  initial={false}
-                  animate={active ? { rotate: [0, -14, 10, 0], scale: [1, 1.18, 1] } : { rotate: 0, scale: 1 }}
-                  transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  <Icon size={17} className="transition-transform duration-300 group-hover:-translate-y-px" aria-hidden />
-                </motion.span>
-                <span className="relative">{label}</span>
+                <Icon size={16} strokeWidth={1.75} className={active ? "text-ink" : "text-ink-3"} aria-hidden />
+                <span>{label}</span>
               </Link>
             </li>
           );
         })}
       </ul>
-      <div className="mt-auto rounded-2xl border-2 border-ink bg-mint px-3 py-2.5 text-xs text-ink-2">
-        <div className="mb-0.5 flex items-center gap-1.5 font-medium text-ink-2">
-          <HardDrive size={13} aria-hidden /> Local mode
+      <div className="mt-auto px-2.5 text-[13px] leading-5 text-ink-3">
+        <div className="mb-1 flex items-center gap-1.5 font-medium text-ink-2">
+          <HardDrive size={14} strokeWidth={1.75} aria-hidden /> Local mode
         </div>
-        Data is stored in this browser only.{" "}
-        <Link href="/settings#data" className="text-sage hover:underline">
+        Your plan is stored in this browser only.{" "}
+        <Link href="/settings#data" className="text-ink underline decoration-line-strong underline-offset-2 hover:decoration-ink">
           Export
         </Link>
       </div>
-    </motion.nav>
+    </nav>
   );
 }
 
 function MobileNav({ pathname }: { pathname: string }) {
   return (
-    <nav aria-label="Main" className="recede glass fixed inset-x-0 bottom-0 z-40 border-t-2 border-ink pb-[env(safe-area-inset-bottom)] lg:hidden">
+    <nav aria-label="Main" className="recede glass fixed inset-x-0 bottom-0 z-40 border-t border-line pb-[env(safe-area-inset-bottom)] lg:hidden">
       <ul className="grid grid-cols-8">
         {NAV.map(({ href, label, icon: Icon }) => {
           const active = pathname.startsWith(href);
           return (
             <li key={href}>
-              <Link href={href} aria-current={active ? "page" : undefined} className={cx("relative flex h-14 flex-col items-center justify-center gap-1 text-[10px] font-medium", active ? "text-ink" : "text-ink-3")}>
-                {active ? <motion.span layoutId="mnav-active" className="absolute inset-x-1.5 inset-y-1.5 rounded-xl border-2 border-ink bg-sticky-yellow" transition={spring.settle} /> : null}
-                <Icon size={18} aria-hidden className="relative" />
-                <span className="relative">{label}</span>
+              <Link href={href} aria-current={active ? "page" : undefined} className={cx("flex h-14 flex-col items-center justify-center gap-1 text-[11px]", active ? "font-medium text-ink" : "text-ink-3")}>
+                <span className={cx("grid h-7 w-10 place-items-center rounded-lg", active && "bg-raised")}>
+                  <Icon size={17} strokeWidth={1.75} aria-hidden />
+                </span>
+                <span>{label}</span>
               </Link>
             </li>
           );
@@ -268,9 +260,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { status, loadError, saveError } = useStore();
   const { today, tz } = useToday();
   const [capture, setCapture] = useState(false);
-  const runPhase = useStore().data.activeRun?.phase;
-  // The ambient field follows the activity: cool lavender in focus, warm peach on break.
-  const mood: AmbientMood = pathname.startsWith("/focus") && runPhase ? (runPhase === "break" ? "break" : "focus") : "day";
 
   useEffect(() => {
     hydrate();
@@ -289,14 +278,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <AmbientField mood={mood} />
       <a href="#main" className="sr-only z-50 rounded-lg bg-ink px-3 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
         Skip to content
       </a>
       <div className="flex min-h-dvh">
         <Sidebar pathname={pathname} />
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="glass sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b-2 border-ink px-4 sm:px-6 lg:px-10">
+          <header className="glass sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-line px-4 sm:px-6 lg:px-10">
             <div className="flex min-w-0 items-center gap-3">
               <span className="truncate text-[13px] text-ink-3">{status === "ready" ? `${formatDateLong(today)} · ${tz.replace(/_/g, " ")}` : " "}</span>
             </div>
