@@ -335,7 +335,7 @@ h2{font:400 clamp(36px,5vw,72px)/.98 var(--display);letter-spacing:-.04em;margin
       </h1>
       <p class="hero__sub">Put tasks into time blocks, keep habits alive, tie the work to your goals and run focus sessions. One quiet planner that lives in your browser.</p>
       <div class="hero__ctas">
-        <a class="btn btn--primary" href="today/" data-magnet>Start planning today<span class="btn__chip" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        <a class="btn btn--primary" href="today/">Start planning today<span class="btn__chip" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
         <a class="btn btn--ghost glass" href="#stage">Watch a day unfold</a>
       </div>
     </div>
@@ -551,7 +551,7 @@ h2{font:400 clamp(36px,5vw,72px)/.98 var(--display);letter-spacing:-.04em;margin
     <p class="eyebrow" style="color:#a8a296">Free, no account, nothing to install</p>
     <h2 id="close-h" data-reveal>Plan tomorrow tonight.<br><span style="color:#8f897e">Your first plan is one click away.</span></h2>
     <div class="close__ctas" data-reveal style="--d:.1s">
-      <a class="btn btn--primary" href="today/" data-magnet>Start planning today<span class="btn__chip" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+      <a class="btn btn--primary" href="today/">Start planning today<span class="btn__chip" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
       <a class="btn btn--ghost" href="https://github.com/khan-0910/Life-OS">Read the source on GitHub</a>
     </div>
     <div class="wordmark" id="wordmark" aria-hidden="true"><span>L</span><span>i</span><span>f</span><span>e</span><span>O</span><span>S</span></div>
@@ -618,11 +618,6 @@ h2{font:400 clamp(36px,5vw,72px)/.98 var(--display);letter-spacing:-.04em;margin
   const accent = new Set(['none', 'device,', 'moved,']);
   man.innerHTML = man.textContent.trim().split(/\s+/).map((w) => `<span class="w${accent.has(w) ? ' hl' : ''}">${w}</span>`).join(' ');
 
-  // magnetic primary buttons (desktop pointer only)
-  if (FINE && !RM) $$('[data-magnet]').forEach((b) => {
-    b.addEventListener('pointermove', (e) => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .25}px, ${(e.clientY - r.top - r.height / 2) * .08}px)`; });
-    b.addEventListener('pointerleave', () => { b.style.transform = ''; });
-  });
 
   // the nav tucks away on the way down and returns on the way up
   const nav = $('#nav'); let lastY = 0;
